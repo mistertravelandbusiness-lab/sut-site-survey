@@ -7,18 +7,18 @@
 def ksEnv = System.getenv('KEYSTORE_PATH')
 def ksLocalP12 = file("$rootDir/keystore/sut-release.p12")
 def ksLocalJks = file("$rootDir/keystore/sut-release.jks")
-def releaseStore = ksEnv ? file(ksEnv)
+def relStore = ksEnv ? file(ksEnv)
         : (ksLocalP12.exists() ? ksLocalP12 : (ksLocalJks.exists() ? ksLocalJks : null))
 
-if (releaseStore == null || !releaseStore.exists()) {
+if (relStore == null || !relStore.exists()) {
     throw new GradleException(
         "Keystore de release introuvable. Définir KEYSTORE_PATH (secret SUT_KEYSTORE_B64) " +
         "ou placer android/keystore/sut-release.p12 — voir android/keystore/README.txt")
 }
-def storePass = System.getenv('KEYSTORE_PASSWORD')
-def keyAlias  = System.getenv('KEY_ALIAS')
-def keyPass   = System.getenv('KEY_PASSWORD') ?: storePass
-if (!storePass || !keyAlias) {
+def relStorePass = System.getenv('KEYSTORE_PASSWORD')
+def relAlias     = System.getenv('KEY_ALIAS')
+def relKeyPass   = System.getenv('KEY_PASSWORD') ?: relStorePass
+if (!relStorePass || !relAlias) {
     throw new GradleException(
         "Secrets de signature manquants : KEYSTORE_PASSWORD et KEY_ALIAS sont obligatoires.")
 }
@@ -26,11 +26,11 @@ if (!storePass || !keyAlias) {
 android {
     signingConfigs {
         release {
-            if (releaseStore.name.toLowerCase().endsWith('.p12')) storeType 'PKCS12'
-            storeFile releaseStore
-            storePassword storePass
-            keyAlias keyAlias
-            keyPassword keyPass
+            if (relStore.name.toLowerCase().endsWith('.p12')) storeType 'PKCS12'
+            storeFile relStore
+            storePassword relStorePass
+            keyAlias relAlias
+            keyPassword relKeyPass
             enableV1Signing true
             enableV2Signing true
         }
