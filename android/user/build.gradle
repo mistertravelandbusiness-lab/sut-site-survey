@@ -25,9 +25,12 @@ android {
 
     packagingOptions { resources.excludes += ['META-INF/*'] }
 
-    /* Les assets web viennent de user-app/ (méthode: app web séparée par APK) */
+    /* Les assets web sont copiés de user-app/ vers src/main/assets/www par
+       android/prepare_assets.sh (l'app charge assets/www/index.html).
+       Ne PAS ajouter user-app/ comme srcDir : les fichiers seraient embarqués
+       deux fois dans l'APK (+2,9 Mo). */
     sourceSets {
-        main { assets.srcDirs = ["$rootDir/../user-app", "src/main/assets"] }
+        main { assets.srcDirs = ["src/main/assets"] }
     }
 }
 
