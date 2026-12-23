@@ -23,10 +23,21 @@ Les champs sont **vides** : les valeurs proposées dessous sont des **suggestion
 ## Photos
 
 Chaque emplacement propose **📷 Appareil photo** et **🖼️ Galerie** (permission Android déclarée).
-Les images d'exemple (`user-app/img/examples/`, un fichier par emplacement — `pano.jpg`, `antenne.jpg`,
-`az_030.jpg`, `building_2.jpg` … — **34 modèles**, dont 2 images neutres « Photo à venir ») servent de **modèle de cadrage** :
-elles s'affichent estompées avec le badge **EXEMPLE** dans la grille du rapport, ne sont jamais envoyées
-à la base, jamais exportées dans l'Excel, et disparaissent dès que l'utilisateur prend sa photo.
+Les **photos d'exemple sont celles du modèle client** : les 30 images de la feuille `Report`
+(`…Template_V2 -Zimou.xlsx`) sont relues par `tools/extract_examples.py`, rattachées à l'emplacement
+correspondant par les ancres du dessin (`xdr:twoCellAnchor` → `PHOTO_ZONES`), puis écrites sous
+`img/examples/<clé_emplacement>.jpg` (max 900 px, JPEG q78 — 2,9 Mo par app).
+
+| Origine de l'exemple | Emplacements |
+|---|---|
+| Photo du modèle client (28) | `site_location`, `power_available_photo`, `power_distance_photo`, `power_access_1/2`, les 12 azimuts, `obstacle_photo`, `acces`, `road_extra`, `site_sketch`, `power_source_1/2`, `power_sketch`, `pano`, `overview_2`, `building_1/2` |
+| Exemple générique conservé (4) | `antenne`, `local`, `sol`, `village` — aucune case correspondante dans le modèle client |
+| Image neutre « Photo à venir » (2) | `plaque`, `equipe` |
+
+Soit **34 exemples** sur 34 emplacements. Ils s'affichent estompés avec le badge **EXEMPLE** dans la
+grille du rapport, ne sont jamais envoyés à la base, jamais exportés dans l'Excel, et disparaissent
+dès que l'utilisateur prend sa photo. Pour les régénérer après un nouveau modèle client :
+`python3 tools/extract_examples.py` (les 2 images neutres ne sont pas touchées).
 Chaque cliché est compressé, daté et Géotagué (locality + date + GPS incrustés) avant l'envoi
 vers le bucket `rapports` (`<user_id>/<locality_id>/<slot>-<timestamp>.jpg`).
 

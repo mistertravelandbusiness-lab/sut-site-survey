@@ -55,10 +55,15 @@ Tous les champs sont **vides** à la création. Sous chaque champ, les valeurs a
   Les **34** emplacements affichent une image : 32 photos réelles comme modèle de cadrage + 2 images
   **neutres** (*Plaque / panneau site*, *Équipe sur site*) « Photo à venir », à remplacer par tes photos.
   Dès que tu prends ta propre photo, elle remplace l'exemple.
-- **Remplace les exemples** : dépose tes nouvelles photos dans `user-app/img/examples/` (et `admin-app/img/examples/`)
-  avec le **nom de l'emplacement** (`pano.jpg`, `antenne.jpg`, `acces.jpg`, `local.jpg`, `sol.jpg`, `village.jpg`,
-  `az_nord.jpg`, `az_030.jpg` … `building_2.jpg`, `site_location.jpg`, `power_available_photo.jpg`,
-  `power_access_1.jpg`, `power_sketch.jpg` …). Le build APK les embarque automatiquement.
+- Ces exemples sont **les photos de ton modèle Excel** (`…Template_V2 -Zimou.xlsx`, feuille `Report`) :
+  `python3 tools/extract_examples.py` relit les 30 images du fichier, les rattache à l'emplacement
+  correspondant (même case dans le modèle) et écrit `img/examples/<nom_emplacement>.jpg`
+  dans les deux apps. 28 emplacements ont ainsi la photo du modèle ; `antenne`, `local`, `sol` et
+  `village` (sans case dans le modèle) gardent un exemple générique ; `plaque` et `equipe` affichent
+  une image neutre « Photo à venir » — à remplacer par tes photos.
+- **Remplacer un exemple** : dépose simplement ta photo dans `user-app/img/examples/` (et
+  `admin-app/img/examples/`) sous le **nom de l'emplacement** (`pano.jpg`, `acces.jpg`, `az_030.jpg`,
+  `site_sketch.jpg` …). Le build APK les embarque automatiquement.
   Les exemples ne sont jamais envoyés à la base ni exportés dans l'Excel.
 
 ### Éviter les erreurs de rapport / décalage / faux cadrage

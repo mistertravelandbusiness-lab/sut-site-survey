@@ -19,3 +19,8 @@ dist/
 
 # secrets
 supabase-config.env
+
+# deps de test
+node_modules/
+package-lock.json
+package.json
