@@ -1,130 +1,187 @@
-# SUT · Site Survey — guide
+# SUT · Site Survey — guide d'utilisation
 
 ## 0. Deux applications séparées
 
 | APK | Pour qui | Contenu |
 |---|---|---|
-| **SUT-Survey-v1.0.apk** | les techniciens (collègues) | rapports terrain, photos, export Excel — inscription libre |
-| **SUT-Admin-v1.0.apk** | l'administrateur | tableau de bord, comptes, suppression d'utilisateur, tous les rapports |
+| **SUT-Survey-Rapports-v1.0.apk** | les techniciens (collègues) | rapports terrain (2 pages), photos, export Excel — **inscription libre** |
+| **SUT-Survey-Admin-v1.0.apk** | l'administrateur | tableau de bord, comptes, suppression d'un utilisateur, tous les rapports, suppression définitive d'un rapport, activation / désactivation de l'accès |
 
-L'APK Admin refuse un compte non-administrateur. Aucun site web : tout se fait dans les applications.
+Chaque application a son propre identifiant (`org.karidz.sutsurvey.user` / `org.karidz.sutsurvey.admin`) :
+les deux APK s'installent côte à côte sur le même téléphone. L'APK Admin refuse un compte
+non-administrateur.
 
-## 1. Accès
+## 1. Téléchargement
 
 | | |
 |---|---|
-| **APK terrain (utilisateurs)** | `SUT-Survey-v1.0.apk` — https://github.com/mistertravelandbusiness-lab/sut-site-survey/releases/latest |
-| **APK administrateur** | `SUT-Admin-v1.0.apk` — même page Releases |
-| **Site web** | aucun (les deux applications sont des APK) |
+| **Les deux APK** | https://github.com/mistertravelandbusiness-lab/sut-site-survey/releases/latest |
+| **Code source** | https://github.com/mistertravelandbusiness-lab/sut-site-survey |
 | **Base de données** | Supabase → projet **SUT Survey** (`cyvmkvhnympziikfiqca`) |
+| **Site web** | aucun — tout se fait dans les applications |
 
-### Compte administrateur (créé pour toi)
+Dans la page *Releases*, télécharger :
 
+- `SUT-Survey-Rapports-v1.0.apk` → pour les collègues
+- `SUT-Survey-Admin-v1.0.apk` → pour l'administrateur
+- les fichiers `…-debug.apk` sont des variantes de test, à ignorer
+- `CHECKSUMS.sha256` permet de vérifier l'intégrité des fichiers
+
+## 2. Comptes
+
+### Administrateur
 - nom d'utilisateur : **admin**
-- mot de passe : **SUTadmin2026!**
+- mot de passe : celui défini à la création du compte (le mot de passe d'origine était
+  `SUTadmin2026!` ; s'il ne fonctionne plus, c'est qu'il a été changé)
 
-⚠️ Change ce mot de passe dès la première connexion (ou demande-moi de le changer).
+> Mot de passe perdu : dans le tableau de bord Supabase → **Authentication → Users** →
+> compte `admin` → *Reset password*.
 
-### Collègues — APK *SUT Survey*
+### Collègues — APK *SUT Survey Rapports*
+Chaque collègue installe l'APK → **Créer mon compte** → choisit son nom d'utilisateur et son mot de passe.
+L'inscription est **libre** et immédiate (aucune validation par e-mail, aucune action de l'administrateur).
+Chaque compte ne voit **que ses propres rapports** : aucun mélange entre collègues.
 
-Chaque collègue installe **SUT-Survey-v1.0.apk** → **Créer un compte** → choisit son nom d'utilisateur et son mot de passe.
-L'inscription est **libre** (pas de validation par e-mail). Chaque compte ne voit **que ses propres rapports** :
-aucun mélange entre collègues.
+Le nom d'utilisateur est transformé en interne en `<nom>@sut-users.app` — inutile de saisir un e-mail.
 
-## 2. Les deux pages du rapport
+## 3. Les deux pages du rapport
 
-### Page 1 — Fiche
-- **A · Identification du site** : Locality ID, Locality Name, Site Type, Région, Commune, Agglomération, Date, RT possible
-- **B · Coordonnées & contacts** : tél./e-mail acquisition, contact village, propriétaire du terrain
+### Page 1 — Fiche du site
+- **A · Identification du site** : Locality ID, Locality Name, Site Type, Région, Commune,
+  Nom de l'agglomération conforme, Date, RT possible
+- **B · Coordonnées & contacts** : téléphone et e-mail d'acquisition, contact village, propriétaire du terrain
 
 ### Page 2 — Réseau & photos
-- **GPS automatique** : un bouton remplit latitude / longitude / altitude (plus d'erreur de saisie)
-- **C · Terrain & environnement** : hauteur rurale, espace requis/disponible, accès, largeur et distance route, sol, topographie, électricité, relief, saison des pluies, remarque, mode d'acquisition, livraison matériaux
-- **D · Réseau & présence** : réseaux voix/data, qualité, débit, représentants sous-traitant et Huawei
-- **10 emplacements photos**
+- **GPS auto** : un bouton remplit latitude / longitude / altitude (plus d'erreur de saisie)
+- **C · Terrain & environnement** : hauteur rurale, espace requis / disponible, accès, largeur et
+  distance de la route, type de sol, surface, électricité, relief, saison des pluies, mode
+  d'acquisition, livraison des matériaux, remarques
+- **D · Réseau & présence** : réseaux voix / data, qualité, débit, représentants sous-traitant et Huawei
+- **34 emplacements photos** (voir §4)
 
 ### Les cases sont vides
-Tous les champs sont **vides** à la création. Sous chaque champ, les valeurs apparaissent en
-**pastilles de suggestion** : un clic remplit le champ, tu peux toujours corriger ou effacer.
+Tous les champs sont **vides** à la création. Sous chaque champ, les valeurs proposées apparaissent
+en **pastilles de suggestion** : un clic remplit le champ, tu peux toujours corriger ou effacer.
 
-## 3. Photos
+### Contrôles avant enregistrement
+- Locality ID et Locality Name obligatoires
+- e-mail et coordonnées vérifiés (latitude entre −90 et 90, longitude entre −180 et 180)
+- alerte si une des **7 photos obligatoires** manque (tu peux quand même enregistrer si le site ne le permet pas)
 
-- Chaque emplacement propose **📷 Appareil photo** et **🖼️ Galerie** (les deux autorisations sont demandées par l'APK).
-- Les photos sont **compressées** automatiquement (max 1600 px) avant l'envoi : rapide même en 3G.
-- Les images livrées avec l'application sont marquées **EXEMPLE** : ce sont des **modèles de cadrage**.
-  Les **34** emplacements affichent une image : 32 photos réelles comme modèle de cadrage + 2 images
-  **neutres** (*Plaque / panneau site*, *Équipe sur site*) « Photo à venir », à remplacer par tes photos.
-  Dès que tu prends ta propre photo, elle remplace l'exemple.
-- Ces exemples sont **les photos de ton modèle Excel** (`…Template_V2 -Zimou.xlsx`, feuille `Report`) :
-  `python3 tools/extract_examples.py` relit les 30 images du fichier, les rattache à l'emplacement
-  correspondant (même case dans le modèle) et écrit `img/examples/<nom_emplacement>.jpg`
-  dans les deux apps. 28 emplacements ont ainsi la photo du modèle ; `antenne`, `local`, `sol` et
-  `village` (sans case dans le modèle) gardent un exemple générique ; `plaque` et `equipe` affichent
-  une image neutre « Photo à venir » — à remplacer par tes photos.
-- **Remplacer un exemple** : dépose simplement ta photo dans `user-app/img/examples/` (et
-  `admin-app/img/examples/`) sous le **nom de l'emplacement** (`pano.jpg`, `acces.jpg`, `az_030.jpg`,
-  `site_sketch.jpg` …). Le build APK les embarque automatiquement.
-  Les exemples ne sont jamais envoyés à la base ni exportés dans l'Excel.
+## 4. Photos — 34 emplacements
 
-### Éviter les erreurs de rapport / décalage / faux cadrage
-L'application t'aide :
-- **GPS automatique** → latitude / longitude / altitude justes (fini les décalages de site).
-- **Un emplacement = une photo** → impossible de mettre la même image dans « Panorama » et « Voie d'accès ».
-- **Compteur de photos obligatoires** (6/6) affiché en direct + alerte avant d'enregistrer si une photo manque.
-- **Contrôles de saisie** : Locality ID et Locality Name obligatoires, e-mail et coordonnées vérifiés
-  (latitude entre −90 et 90, longitude entre −180 et 180).
-- Guide de cadrage intégré (menu **Aide & guide photo**).
+Chaque emplacement propose **📷 Appareil photo** et **🖼️ Galerie** (les deux autorisations sont
+demandées par l'APK au premier lancement). **Un emplacement = une photo** : impossible de mettre la
+même image dans deux emplacements.
 
-## 4. Export Excel
+**Photos obligatoires (7)** : Panorama du site, Antenne / pylône, Voie d'accès, Local technique,
+Sol / fondation, Agglomération proche, Plaque / panneau site.
 
-- Un rapport → **`LOCALITY-ID.xlsx`** (ex. `ORA-BEJ-0142.xlsx`)
-- Plusieurs rapports sélectionnés → `ID1-ID2_export.xlsx`
-- Tous les rapports → `EXPORT_SUT_AAAA-MM-JJ.xlsx`
+**Photos du modèle client (29 zones de la feuille `Report`)** : photo de localisation du site,
+disponibilité / distance / accès de la source électrique, les 12 vues azimutées
+(0°, 30°, 60° … 330°), obstacles, voie d'accès supplémentaire, croquis du site, croquis du
+raccordement électrique, sources électriques 1 et 2, vues générales du site, tour existante,
+bâtiments voisins 1 et 2.
 
-Le fichier contient 2 onglets :
-1. **SUT Survey** — les 36 colonnes du rapport (mêmes intitulés que la fiche)
-2. **Photos** — lien direct de chaque photo (contrôle qualité)
+**Photos complémentaires (5, hors modèle)** : Local technique, Sol / fondation,
+Agglomération proche, Plaque / panneau site, Équipe sur site — exportées dans une feuille séparée
+« Photos complémentaires ».
 
-Le fichier arrive dans le dossier **Téléchargements** du téléphone.
+Traitement automatique de chaque cliché :
+- compression (max 1600 px) avant l'envoi — rapide même en 3G
+- **locality + date + GPS incrustés** sur l'image (anti-contestation)
+- envoi vers le bucket `rapports` : `<user_id>/<locality_id>/<emplacement>-<horodatage>.jpg`
 
-## 5. Hors ligne (terrain sans réseau)
+### Photos d'exemple
+Les **34 emplacements** ont une image d'exemple, marquée **EXEMPLE** dans la grille du rapport
+(extraites du modèle client, ou visuels neutres pour *Plaque / panneau site* et *Équipe sur site*).
+Ce sont des **modèles de cadrage** : elles ne sont jamais envoyées à la base et disparaissent dès
+que tu prends ta propre photo.
 
-Le rapport est d'abord gardé **sur le téléphone** (brouillon + file d'attente), puis envoyé dès le retour du réseau.
-Onglet **Synchronisation** pour voir ce qui reste à envoyer. Rien n'est perdu si la connexion coupe.
+Fichiers : `user-app/img/examples/<emplacement>.jpg` — le nom est la clé de l'emplacement
+(`pano.jpg`, `antenne.jpg`, `acces.jpg`, `az_nord.jpg`, `building_2.jpg`, …) ; les 34 fichiers sont
+identiques dans `user-app/img/examples/` et `admin-app/img/examples/`.
 
-## 6. Administration — APK *SUT Admin*
+Pour les remplacer par les tiennes : dépose tes images sous le même nom dans les deux dossiers,
+puis commit + push sur `main` → la CI reconstruit et publie les APK automatiquement.
 
-Installer **SUT-Admin-v1.0.apk**, se connecter avec le compte `admin` (un compte non-administrateur est refusé).
-Menu **Utilisateurs** :
-- liste des comptes, rôle, nombre de rapports, date de création
-- **supprimer un utilisateur** (bouton rouge)
-- **Tous les rapports** : tous les rapports de tous les collègues, avec export
+## 5. Export Excel
 
-## 7. Installation de l'APK
+- Un rapport → **`<LOCALITY-ID>.xlsx`** (ex. `ORA-BEJ-0142.xlsx`)
+- **Un seul rapport par fichier** : la mise en page et les photos du modèle client ne se partagent
+  pas entre deux rapports. L'application le rappelle si plusieurs rapports sont cochés.
+- Le fichier est construit **à partir du modèle client** `assets/report-template.xlsx` :
+  - feuille **FACE PAGE** (Locality ID, Locality Name, représentants, date)
+  - feuille **Report** : les cellules du modèle sont remplies et les photos sont insérées
+    **dans les zones prévues** (cadrage automatique, proportions conservées)
+  - feuille **Photos complémentaires** pour les 5 emplacements hors modèle
+- Sur Android, l'application ouvre le **sélecteur de dossier** : tu choisis où enregistrer
+  (Téléchargements, Drive, WhatsApp…). Dans un navigateur, le fichier part dans Téléchargements.
+- Attends la fin de l'import des photos avant d'exporter (l'application le vérifie et prévient).
 
-1. Télécharger `SUT-SiteSurvey-v1.0.apk` depuis la page *Releases*.
-2. Sur le téléphone : **Paramètres → Sécurité → Installer des applications inconnues** → autoriser le navigateur / gestionnaire de fichiers.
+## 6. Hors ligne et synchronisation
+
+Le rapport est d'abord gardé **sur le téléphone** (brouillon + file d'attente des photos), puis
+envoyé dès le retour du réseau. En cas de coupure, rien n'est perdu : l'écran
+**Synchronisation** montre ce qui reste à envoyer et permet de relancer.
+
+## 7. Application administrateur — *SUT Admin*
+
+Installer `SUT-Survey-Admin-v1.0.apk` et se connecter avec le compte `admin`
+(un compte non-administrateur est refusé).
+
+| Écran | Ce qu'il permet |
+|---|---|
+| Tableau de bord | nombre de comptes, de rapports, état de l'application |
+| Comptes | liste (nom, rôle, date de création) et **suppression d'un utilisateur** (bouton rouge) |
+| Tous les rapports | tous les rapports de tous les collègues, consultation et export Excel |
+| Suppression définitive | efface un rapport de la base (**hard delete**) après confirmation |
+| Accès SUT Survey | **Désactiver** → les utilisateurs connectés sont déconnectés et ne voient plus que le logo ; **Activer** → l'accès revient |
+
+L'export Excel de l'app admin passe par le sélecteur de documents Android : aucune permission de
+stockage n'est nécessaire.
+
+## 8. Installation
+
+1. Télécharger l'APK depuis la page *Releases*.
+2. Sur le téléphone : **Paramètres → Sécurité → Installer des applications inconnues** →
+   autoriser le navigateur / gestionnaire de fichiers.
 3. Ouvrir le fichier APK → **Installer**.
-4. Au premier lancement, accepter **Appareil photo**, **Photos/Médias** et **Localisation**.
+4. Au premier lancement de l'app Rapports, accepter **Appareil photo**, **Photos/Médias** et **Localisation**.
 
 Android 7 (API 24) minimum. Aucun Play Store nécessaire.
 
-## 8. Maintenance technique
+### Permissions demandées
+
+| APK | Permissions |
+|---|---|
+| **SUT-Survey-Rapports** (utilisateur) | `INTERNET`, `ACCESS_NETWORK_STATE`, `VIBRATE`, `CAMERA`, `ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION`, `POST_NOTIFICATIONS`, `READ_MEDIA_IMAGES`, `READ_EXTERNAL_STORAGE` (≤ API 32), `WRITE_EXTERNAL_STORAGE` (≤ API 28) |
+| **SUT-Survey-Admin** (administrateur) | **manifest minimal** : `INTERNET`, `ACCESS_NETWORK_STATE`, `VIBRATE` uniquement — ni caméra, ni localisation, ni stockage, ni notification |
+
+## 9. Mises à jour
+
+Les APK publiés par la CI sont signés avec **la même clé** (stockée dans les secrets GitHub du dépôt) :
+une nouvelle version s'installe par-dessus l'ancienne **sans désinstaller** et sans perdre les
+données locales. Un build local, lui, utilise `android/keystore/sut-release.jks` (autre clé) :
+il ne peut pas remplacer une version venant de la CI.
+
+## 10. Maintenance technique
 
 | Élément | Emplacement |
 |---|---|
-| Code de l'app web | `web/` |
-| Champs du rapport / suggestions | `web/js/fields.js` |
-| Thème, boutons, animations | `web/css/app.css` |
-| Photos d'exemple | `web/img/examples/` |
-| App Android (WebView) | `android/site-survey/` |
-| Déploiement web | `.github/workflows/pages.yml` |
-| Build APK | `.github/workflows/build-apk.yml` |
-| Base de données | Supabase (tables `users`, `rapports`, bucket `rapports`) |
+| App web utilisateur | `user-app/` (`index.html`, `js/`, `css/`, `vendor/`) |
+| App web admin | `admin-app/` |
+| Champs du rapport / suggestions | `user-app/js/fields.js` — `FR_FIELDS`, `PHOTO_SLOTS` |
+| Emplacements photos dans le modèle Excel | `user-app/js/export.js` — `PHOTO_ZONES`, `REPORT_CELLS` |
+| Thème, boutons, animations | `user-app/css/app.css` |
+| Photos d'exemple | `user-app/img/examples/` et `admin-app/img/examples/` |
+| App Android (WebView) | `android/user/` et `android/admin/` |
+| Copie des assets web → APK | `android/prepare_assets.sh` |
+| Build APK (CI) | `.github/workflows/build-apk.yml` |
+| Build local sans Gradle | `bash android/build_manual.sh` |
+| Tests UI | `node tests/ui-smoke.cjs` (jsdom) · `.github/workflows/ui-tests.yml` |
+| Test réel de bout en bout | `python3 tests/e2e-live.py` (`ADMIN_USER` / `ADMIN_PASS`) |
+| Schéma de la base | `supabase-schema.sql` (tables `users`, `rapports`, `sut_app_control`, RPC, RLS, bucket `rapports`) |
 
-La clé `anon` publique est dans `web/supabase-config.js` (normal : elle est protégée par les règles RLS).
-La clé `service_role` n'apparaît **jamais** dans le code du dépôt.
-
-### Signature APK
-Les mises à jour doivent être signées avec **la même clé** que la v1.0 (sinon Android refuse de mettre à jour).
-La clé est conservée dans les secrets GitHub (`SUT_KEY_PEM_B64`, `SUT_CERT_PEM_B64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`).
+La clé `anon` publique est dans `user-app/supabase-config.js` (normal : elle est protégée par les
+règles RLS). La clé `service_role` n'apparaît **jamais** dans le code du dépôt.
