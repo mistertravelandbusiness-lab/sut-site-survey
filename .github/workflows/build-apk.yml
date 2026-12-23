@@ -173,7 +173,9 @@ jobs:
             - suspension / rétablissement de l'accès à l'application
 
             Installation : télécharger le `.apk`, autoriser « Installer des applications inconnues ».
-          files: dist/*.apk
+          files: |
+            dist/*.apk
+            dist/CHECKSUMS.sha256
           draft: false
           prerelease: false
 
