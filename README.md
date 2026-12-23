@@ -28,6 +28,45 @@ jamais envoyées à la base et disparaissent dès que l'utilisateur prend sa pho
 Chaque cliché est compressé, daté et Géotagué (locality + date + GPS incrustés) avant l'envoi
 vers le bucket `rapports` (`<user_id>/<locality_id>/<slot>-<timestamp>.jpg`).
 
+### Pourquoi 34 emplacements ? (modèle client `Report`)
+
+Le modèle client V2 (`…Template_V2 -Zimou.xlsx`) contient **30 images** sur la feuille `Report`,
+mais seulement **28 cases photo distinctes** : deux cases portent 2 images superposées
+(`A22` *Power Availability* et `A37:B37` *Sounding Obstacles*). La case
+*SUT Site: Existing tower photo Overview* (`A46`/`A47`) est prévue par le modèle mais laissée « NA »
+— elle est tout de même conservée comme zone. Soit **29 zones**, exactement celles de l'application :
+
+| Zone (feuille `Report`) | Emplacement(s) appli |
+|---|---|
+| `B19:G19` Site Location photo | `site_location` |
+| `A22` Power Availability · `B22` Nearest Power Source Position · `C22:D22` + `E22:F22` Power Access Photos | `power_available_photo`, `power_distance_photo`, `power_access_1`, `power_access_2` |
+| lignes 25→35, colonnes A:C / D:F (0°, 30°, 60° … 330°) | `az_nord`, `az_030`, `az_060`, `az_090`, `az_120`, `az_150`, `az_sud` (180°), `az_210`, `az_240`, `az_270`, `az_300`, `az_330` |
+| `A37:B37` Sounding Obstacles · `C37:D37` + `E37:F37` Road Access | `obstacle_photo`, `acces`, `road_extra` |
+| `A39:E39` croquis du site | `site_sketch` |
+| `A41:C41` + `D41:F41` Area Power Source Photos | `power_source_1`, `power_source_2` |
+| `B43:E43` Layout Sketch For power access | `power_sketch` |
+| `A45:C45` + `D45:F45` SUT Site: Overview Photos | `pano`, `overview_2` |
+| `A47` Existing tower photo Overview | `antenne` |
+| `A49:C76` + `E49:F75` Existing Building around location | `building_1`, `building_2` |
+
+S'y ajoutent **5 emplacements terrain** issus de la première liste de la v1, sans case dans le modèle
+client ; ils ne touchent pas au modèle et sont exportés dans une feuille séparée
+**« Photos complémentaires »** : `local` (Local technique), `sol` (Sol / fondation),
+`village` (Agglomération proche), `plaque` (Plaque / panneau site), `equipe` (Équipe sur site).
+
+**29 zones du modèle + 5 champs terrain = 34 emplacements.** Aucune photo n'est inventée :
+`30 − 2 doublons de case + 1 case « NA » (tour) + 5 hors modèle = 34`.
+
+## Permissions des APK
+
+| APK | Permissions |
+|---|---|
+| `SUT-Survey-Rapports` (utilisateur) | `INTERNET`, `ACCESS_NETWORK_STATE`, `VIBRATE`, `CAMERA`, `ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION`, `POST_NOTIFICATIONS`, `READ_MEDIA_IMAGES`, `READ_EXTERNAL_STORAGE` (≤ API 32), `WRITE_EXTERNAL_STORAGE` (≤ API 28) + `uses-feature` caméra/GPS `required=false` |
+| `SUT-Survey-Admin` (administrateur) | **manifest minimal** : `INTERNET`, `ACCESS_NETWORK_STATE`, `VIBRATE` uniquement — ni caméra, ni localisation, ni stockage, ni notification, aucune `uses-feature` |
+
+L'export Excel de l'app admin passe par le sélecteur de documents Android (SAF, `ACTION_CREATE_DOCUMENT`) :
+aucune permission de stockage n'est nécessaire.
+
 ## Rôles et accès
 
 - `users.role` : `user` (terrain) ou `admin`.
