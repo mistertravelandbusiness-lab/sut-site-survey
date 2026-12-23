@@ -158,12 +158,19 @@ Android 7 (API 24) minimum. Aucun Play Store nécessaire.
 | **SUT-Survey-Rapports** (utilisateur) | `INTERNET`, `ACCESS_NETWORK_STATE`, `VIBRATE`, `CAMERA`, `ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION`, `POST_NOTIFICATIONS`, `READ_MEDIA_IMAGES`, `READ_EXTERNAL_STORAGE` (≤ API 32), `WRITE_EXTERNAL_STORAGE` (≤ API 28) |
 | **SUT-Survey-Admin** (administrateur) | **manifest minimal** : `INTERNET`, `ACCESS_NETWORK_STATE`, `VIBRATE` uniquement — ni caméra, ni localisation, ni stockage, ni notification |
 
-## 9. Mises à jour
+## 9. Signature et mises à jour
 
-Les APK publiés par la CI sont signés avec **la même clé** (stockée dans les secrets GitHub du dépôt) :
-une nouvelle version s'installe par-dessus l'ancienne **sans désinstaller** et sans perdre les
-données locales. Un build local, lui, utilise `android/keystore/sut-release.jks` (autre clé) :
-il ne peut pas remplacer une version venant de la CI.
+Les APK sont signés avec une **clé privée de release** (keystore PKCS#12, alias `sutsurvey`,
+certificat `CN=SUT Site Survey, O=SUT, C=DZ`). L'empreinte SHA-256 du certificat est publiée
+dans `SIGNING.txt` sur la page de chaque release.
+
+- Même clé pour toutes les versions → une nouvelle version s'installe par-dessus l'ancienne
+  **sans désinstaller**.
+- ⚠️ La release qui a introduit cette clé (décembre 2026) **remplace** la clé des builds
+  précédents : désinstaller une fois l'ancienne application avant de l'installer.
+- Le keystore n'est jamais dans le dépôt public : il est fourni à la CI par les secrets GitHub
+  et sauvegardé dans le dépôt privé `mistertravelandbusiness-lab/sut-site-survey-android`
+  (`release-signing/`).
 
 ## 10. Maintenance technique
 

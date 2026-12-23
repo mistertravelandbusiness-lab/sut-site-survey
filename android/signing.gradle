@@ -1,26 +1,36 @@
-/* Signature de release SUT Survey.
-   - CI : secrets KEYSTORE_BASE64 / KEYSTORE_PASSWORD / KEY_ALIAS / KEY_PASSWORD
-   - local : fichier android/keystore/sut-release.jks (mot de passe dans keystore/README.txt)
-   - sinon : keystore debug (APK installables, mais signature instable entre builds)
-*/
-def ksEnvPath = System.getenv('KEYSTORE_PATH')
-def ksLocal   = file("$rootDir/keystore/sut-release.jks")
-def useLocal  = ksLocal.exists() && !ksEnvPath
+/* Signature de release SUT Survey — clé privée de release OBLIGATOIRE.
+   - CI : secret GitHub SUT_KEYSTORE_B64 décodé dans /tmp/sut-release.p12 par le workflow,
+          exposé via KEYSTORE_PATH (+ KEYSTORE_PASSWORD / KEY_ALIAS / KEY_PASSWORD).
+   - local : android/keystore/sut-release.p12 (ou sut-release.jks).
+   Aucun repli sur la clé debug : sans keystore de release, la configuration échoue
+   (impossible de produire un APK « release » signé debug par accident). */
+def ksEnv = System.getenv('KEYSTORE_PATH')
+def ksLocalP12 = file("$rootDir/keystore/sut-release.p12")
+def ksLocalJks = file("$rootDir/keystore/sut-release.jks")
+def releaseStore = ksEnv ? file(ksEnv)
+        : (ksLocalP12.exists() ? ksLocalP12 : (ksLocalJks.exists() ? ksLocalJks : null))
+
+if (releaseStore == null || !releaseStore.exists()) {
+    throw new GradleException(
+        "Keystore de release introuvable. Définir KEYSTORE_PATH (secret SUT_KEYSTORE_B64) " +
+        "ou placer android/keystore/sut-release.p12 — voir android/keystore/README.txt")
+}
+def storePass = System.getenv('KEYSTORE_PASSWORD')
+def keyAlias  = System.getenv('KEY_ALIAS')
+def keyPass   = System.getenv('KEY_PASSWORD') ?: storePass
+if (!storePass || !keyAlias) {
+    throw new GradleException(
+        "Secrets de signature manquants : KEYSTORE_PASSWORD et KEY_ALIAS sont obligatoires.")
+}
 
 android {
     signingConfigs {
         release {
-            if (useLocal) {
-                storeFile ksLocal
-                storePassword System.getenv('KEYSTORE_PASSWORD') ?: 'SutSurvey2026!'
-                keyAlias System.getenv('KEY_ALIAS') ?: 'sutsurvey'
-                keyPassword System.getenv('KEY_PASSWORD') ?: 'SutSurvey2026!'
-            } else {
-                storeFile file(ksEnvPath ?: "${System.getProperty('user.home')}/.android/debug.keystore")
-                storePassword System.getenv('KEYSTORE_PASSWORD') ?: 'android'
-                keyAlias System.getenv('KEY_ALIAS') ?: 'androiddebugkey'
-                keyPassword System.getenv('KEY_PASSWORD') ?: 'android'
-            }
+            if (releaseStore.name.toLowerCase().endsWith('.p12')) storeType 'PKCS12'
+            storeFile releaseStore
+            storePassword storePass
+            keyAlias keyAlias
+            keyPassword keyPass
             enableV1Signing true
             enableV2Signing true
         }

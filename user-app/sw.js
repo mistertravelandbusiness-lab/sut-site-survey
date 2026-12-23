@@ -1,5 +1,5 @@
 /* SUT Survey — service worker (cache app-shell pour usage terrain hors ligne) */
-const CACHE = 'sut-v2';
+const CACHE = 'sut-v3';
 const ASSETS = [
   './', './index.html', './manifest.json', './css/app.css',
   './vendor/supabase.js', './vendor/xlsx.full.min.js',

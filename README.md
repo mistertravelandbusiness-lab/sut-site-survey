@@ -109,7 +109,14 @@ aucune permission de stockage n'est nécessaire.
 
 ## Signature
 
-La clé de signature est stockée dans les **secrets GitHub** (voir `android/keystore/README.txt`) :
-les APK publiés par la CI sont signés avec la même clé d'une version à l'autre, ce qui permet
-la mise à jour par-dessus une installation existante. Un build local crée/utilise
-`android/keystore/sut-release.jks` (alias `sutsurvey`, mot de passe `SutSurvey2026!`).
+Les APK de release sont signés avec une **clé privée de release** (keystore PKCS#12, alias
+`sutsurvey`, `CN=SUT Site Survey, O=SUT, C=DZ`, RSA 2048, valide jusqu'en 2056) :
+
+- keystore fourni à la CI via le secret **`SUT_KEYSTORE_B64`** + `KEYSTORE_PASSWORD`,
+  `KEY_ALIAS`, `KEY_PASSWORD` (voir `android/keystore/README.txt`) ;
+- `android/signing.gradle` **refuse** de construire si le keystore est absent — aucun repli sur
+  la clé debug ; l'étape CI `Vérifie la signature release` rejette tout APK signé debug ;
+- chaque release publie `SIGNING.txt` (DN + empreinte SHA-256 du certificat) ;
+- sauvegarde de la clé : dépôt privé `sut-site-survey-android`, dossier `release-signing/`.
+
+Même clé d'une version à l'autre → mise à jour par-dessus une installation existante.

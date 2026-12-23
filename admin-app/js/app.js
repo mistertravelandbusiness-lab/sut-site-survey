@@ -594,35 +594,43 @@ function stateSavePending(){
   try { localStorage.setItem(userKey('pending'), JSON.stringify(ST.pending)); } catch (e){}
 }
 
+let syncFlight = null;
 async function syncNow(silent){
   if (DEMO){ if (!silent) toast('Mode démo : synchronisation simulée'); return; }
+  if (syncFlight) return syncFlight;   // une seule synchronisation à la fois (pas de doublons)
   if (!ST.pending.length){ if (!silent) toast('Rien à synchroniser ✓'); return; }
   if (!navigator.onLine){ if (!silent) toast('Hors ligne', 'err'); return; }
   const btn = document.getElementById('btnSync');
   if (btn) btn.disabled = true;
-  let ok = 0;
-  const rest = [];
-  for (const p of ST.pending){
-    try {
-      const photos = { ...(p.photo_slots || {}) };
-      for (const k of Object.keys(photos)) {
-        const ref = String(photos[k] || '');
-        if (!ref.startsWith('local:')) continue;
-        const blob = await idbGet(ref.slice(6));
-        if (!blob) throw new Error('Photo locale introuvable');
-        photos[k] = await uploadPhoto(blob, p.id, k, ST.user.id, p.locality_id);
-        p.photo_slots[k] = photos[k];
-      }
-      await saveReportToCloud({ ...p, photo_slots: photos }); ok++;
-    } catch (e){ console.warn('sync', e.message); rest.push(p); }
-  }
-  ST.pending = rest;
-  stateSavePending(); updateSyncDot();
-  await refreshReports();
-  if (btn) btn.disabled = false;
-  if (!silent) toast(ok ? `${ok} rapport(s) synchronisé(s) ✓` : 'Échec de la synchronisation', ok ? '' : 'err');
-  if (ST.route === 'sync') route('sync');
-  else if (ST.route === 'home') route('home');
+  syncFlight = (async () => {
+    let ok = 0;
+    const rest = [];
+    for (const p of ST.pending){
+      try {
+        // identifiant stable (UUID) : la synchro est idempotente (upsert) même si elle est relancée
+        if (!p.id || String(p.id).startsWith('local-')) p.id = secureReportId();
+        const photos = { ...(p.photo_slots || {}) };
+        for (const k of Object.keys(photos)) {
+          const ref = String(photos[k] || '');
+          if (!ref.startsWith('local:')) continue;
+          const blob = await idbGet(ref.slice(6));
+          if (!blob) throw new Error('Photo locale introuvable');
+          photos[k] = await uploadPhoto(blob, p.id, k, ST.user.id, p.locality_id);
+          p.photo_slots[k] = photos[k];
+          stateSavePending();
+        }
+        await saveReportToCloud({ ...p, photo_slots: photos }); ok++;
+      } catch (e){ console.warn('sync', e.message); rest.push(p); }
+    }
+    ST.pending = rest;
+    stateSavePending(); updateSyncDot();
+    await refreshReports();
+    if (btn) btn.disabled = false;
+    if (!silent) toast(ok ? `${ok} rapport(s) synchronisé(s) ✓` : 'Échec de la synchronisation', ok ? '' : 'err');
+    if (ST.route === 'sync') route('sync');
+    else if (ST.route === 'home') route('home');
+  })();
+  try { await syncFlight; } finally { syncFlight = null; }
 }
 
 /* Écrit un rapport (objet) dans Supabase — utilisé par save + sync */

@@ -15,10 +15,17 @@ JAVA="$JDK/bin/java"
 KEYTOOL="$JDK/bin/keytool"
 ECJ="/home/user/tools/ecj/ecj.jar"
 
-KS="${KEYSTORE_PATH:-$ROOT/android/keystore/sut-release.jks}"
-KS_PASS="${KEYSTORE_PASSWORD:-SutSurvey2026!}"
-KS_ALIAS="${KEY_ALIAS:-sutsurvey}"
-KEY_PASS="${KEY_PASSWORD:-SutSurvey2026!}"
+KS="${KEYSTORE_PATH:-$ROOT/android/keystore/sut-release.p12}"
+[ -f "$KS" ] || [ -z "${KEYSTORE_PATH:-}" ] || true
+if [ ! -f "$KS" ]; then
+  echo "Keystore de release introuvable : $KS"
+  echo "Voir android/keystore/README.txt (sauvegarde dans le dépôt privé sut-site-survey-android)."
+  exit 1
+fi
+KS_PASS="${KEYSTORE_PASSWORD:?KEYSTORE_PASSWORD manquant}"
+KS_ALIAS="${KEY_ALIAS:?KEY_ALIAS manquant}"
+KEY_PASS="${KEY_PASSWORD:-$KS_PASS}"
+KS_TYPE="PKCS12"; case "$KS" in *.jks) KS_TYPE="JKS";; esac
 
 export JAVA_HOME="$JDK"
 export PATH="$JDK/bin:$PATH"
@@ -27,15 +34,7 @@ for f in "$BT/aapt2" "$AJ" "$ECJ" "$JAVA"; do
   [ -e "$f" ] || { echo "MANQUANT : $f"; exit 1; }
 done
 
-# --- keystore de signature (créé si absent) ---
-if [ ! -f "$KS" ]; then
-  mkdir -p "$(dirname "$KS")"
-  "$KEYTOOL" -genkeypair -keystore "$KS" -storetype JKS -alias "$KS_ALIAS" \
-    -keyalg RSA -keysize 2048 -validity 10950 \
-    -storepass "$KS_PASS" -keypass "$KEY_PASS" \
-    -dname "CN=SUT Site Survey, OU=Survey, O=SUT, L=Alger, C=DZ" >/dev/null
-  echo "keystore créé : $KS (alias $KS_ALIAS)"
-fi
+# --- keystore de signature : la clé de release existante est obligatoire (aucune création auto) ---
 
 build_module () {           # $1 = module (user|admin)  $2 = nom APK de sortie
   local M="$1" NAME="$2"
@@ -79,7 +78,7 @@ build_module () {           # $1 = module (user|admin)  $2 = nom APK de sortie
   (cd "$WORK/dex" && zip -q -u -j "$WORK/unsigned.apk" classes.dex)
   "$BT/zipalign" -f -p 4 "$WORK/unsigned.apk" "$WORK/aligned.apk"
   "$BT/apksigner" sign \
-      --ks "$KS" --ks-pass "pass:$KS_PASS" --key-pass "pass:$KEY_PASS" --ks-key-alias "$KS_ALIAS" \
+      --ks "$KS" --ks-type "$KS_TYPE" --ks-pass "pass:$KS_PASS" --key-pass "pass:$KEY_PASS" --ks-key-alias "$KS_ALIAS" \
       --v1-signing-enabled true --v2-signing-enabled true \
       --out "$WORK/$NAME" "$WORK/aligned.apk"
   "$BT/apksigner" verify --print-certs "$WORK/$NAME" | head -3

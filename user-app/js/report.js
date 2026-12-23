@@ -241,7 +241,12 @@ function deletePhotoSlot(key){
   renderPhotosOnly();
 }
 async function handlePhoto(key, file){
-  if (!/^image\//.test(file.type)) return toast('Fichier image requis', 'err');
+  if (!file || !file.size) return toast('Fichier image vide ou illisible', 'err');
+  // Android renvoie parfois un type vide / application/octet-stream pour l'appareil photo :
+  // on accepte aussi le fichier si son extension est une image.
+  const typeOk = /^image\//i.test(file.type || '') || !file.type || /octet-stream/i.test(file.type || '');
+  const nameOk = /\.(jpe?g|png|webp|heic|heif|bmp|gif)$/i.test(file.name || '');
+  if (!typeOk && !nameOk) return toast('Fichier image requis', 'err');
   toast('Traitement de la photo…');
   const reportAtStart = ST.current, userAtStart = ST.user && ST.user.id;
   const importVersion = photoImportVersions[key] = (photoImportVersions[key] || 0) + 1;
@@ -258,10 +263,14 @@ async function handlePhoto(key, file){
         ST.currentPhotos[key] = path;
         toast('Photo importée — enregistrement en cours');
       } catch (e){
+        console.warn('upload photo', e && (e.message || e));
         const lid = await idbPut('photo:' + key, blob);
         if (ST.current !== reportAtStart || !ST.user || ST.user.id !== userAtStart || photoImportVersions[key] !== importVersion) return toast('Rapport changé : veuillez réimporter la photo', 'err');
         ST.currentPhotos[key] = 'local:' + lid;
-        toast('Hors ligne : photo gardée sur le téléphone', 'err');
+        const why = (e && (e.message || e.error_description || e.error)) ? String(e.message || e.error_description || e.error).slice(0, 70) : '';
+        toast(navigator.onLine === false
+          ? 'Hors ligne : photo gardée sur le téléphone'
+          : 'Photo gardée sur le téléphone (envoi impossible' + (why ? ' : ' + why : '') + ')', 'err');
       }
     } else if (DEMO){
       ST.currentPhotos[key] = URL.createObjectURL(blob);
@@ -371,6 +380,7 @@ async function saveCurrent(){
     if (!navigator.onLine || stillLocal){
       queuePending(r);
       clearDraft();
+      closeEditor();
       toast('Enregistré sur le téléphone — en attente de synchronisation');
       route('sync');
       return;
@@ -379,6 +389,7 @@ async function saveCurrent(){
     const id = await saveReportToCloud(r);
     r.id = id;
     clearDraft();
+    closeEditor();
     await refreshReports();
     toast('Rapport enregistré ✓');
     route('reports');
@@ -387,6 +398,7 @@ async function saveCurrent(){
     // échec réseau : on met en file d'attente plutôt que de perdre la saisie
     queuePending(r);
     clearDraft();
+    closeEditor();
     toast('Réseau indisponible : rapport gardé en attente', 'err');
     route('sync');
   } finally {
@@ -413,6 +425,7 @@ async function deleteCurrent(){
   try {
     const { error } = await sb.rpc('soft_delete_rapport', { p_id: r.id });
     if (error) throw error;
+    closeEditor();
     await refreshReports();
     toast('Rapport supprimé');
     route('reports');
@@ -427,6 +440,7 @@ async function confirmLeave(){
     if (!ok) return;
     saveDraft();
   }
+  ST.current = null; ST.currentPhotos = {};
   route('reports');
 }
 
@@ -457,6 +471,7 @@ function saveDraftSoon(){
 }
 async function autoSaveCurrent(){
   if (!ST.user || !ST.current || DEMO) return;
+  if (ST.route !== 'edit' && ST.route !== 'report') return;   // éditeur fermé
   if (!navigator.onLine) { autoSaveState('Hors ligne : envoi en attente', true); cloudTimer = setTimeout(autoSaveCurrent, 30000); return; }
   if (cloudFlight) { cloudTimer = setTimeout(autoSaveCurrent, 2000); return; }
   const current = ST.current, owner = ST.user.id;
@@ -528,6 +543,16 @@ function resumeDraft(){
   } catch (e){ return false; }
 }
 function clearDraft(){ try { localStorage.removeItem(userKey('draft')); } catch (e){} }
+/* Ferme l'éditeur : sans cela, ST.current restait en mémoire après un enregistrement
+   et l'enregistrement automatique recréait un SECOND rapport (doublon au retour du réseau). */
+function closeEditor(){
+  ST.current = null;
+  ST.currentPhotos = {};
+  ST.photosTouched = false;
+  ST.currentPage = 1;
+  clearTimeout(draftTimer);
+  clearTimeout(cloudTimer);
+}
 function restoreDraftIfAny(){
   // rien d'automatique : on restaure seulement si l'éditeur vient d'être ouvert sur un nouveau rapport
   try {

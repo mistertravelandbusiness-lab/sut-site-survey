@@ -24,6 +24,12 @@
         android:allowBackup="true"
         android:supportsRtl="true">
 
+        <provider
+            android:name=".PhotoProvider"
+            android:authorities="org.karidz.sutsurvey.admin.photos"
+            android:exported="false"
+            android:grantUriPermissions="true" />
+
         <activity
             android:name=".MainActivity"
             android:exported="true"

@@ -273,6 +273,91 @@ public class MainActivity extends Activity {
         return "application/octet-stream";
     }
 
+
+    /* ---------- Normalisation des photos choisies (appareil photo / galerie) ----------
+       Le WebView ne digère pas toujours les photos brutes de 12 Mpx (ou HEIC) : on décode
+       ici, on applique l'orientation EXIF, on redimensionne à 1600 px max et on ré-encode
+       en JPEG (q88) dans le cache privé, servi par PhotoProvider (content://).
+       En cas d'échec, l'URI d'origine est renvoyée : la photo n'est jamais perdue. */
+    private static final int PHOTO_MAX_PX = 1600;
+
+    private Uri preparePickedImage(Uri source) {
+        if (source == null) return null;
+        try {
+            android.graphics.BitmapFactory.Options bounds = new android.graphics.BitmapFactory.Options();
+            bounds.inJustDecodeBounds = true;
+            try (java.io.InputStream in = getContentResolver().openInputStream(source)) {
+                if (in == null) return source;
+                android.graphics.BitmapFactory.decodeStream(in, null, bounds);
+            }
+            if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return source;
+            int sample = 1;
+            while (Math.max(bounds.outWidth, bounds.outHeight) / sample > PHOTO_MAX_PX * 2) sample *= 2;
+            android.graphics.BitmapFactory.Options opts = new android.graphics.BitmapFactory.Options();
+            opts.inSampleSize = sample;
+            android.graphics.Bitmap bmp;
+            try (java.io.InputStream in = getContentResolver().openInputStream(source)) {
+                if (in == null) return source;
+                bmp = android.graphics.BitmapFactory.decodeStream(in, null, opts);
+            }
+            if (bmp == null) return source;
+            int orientation = 1;
+            try (java.io.InputStream in = getContentResolver().openInputStream(source)) {
+                if (in != null) orientation = new android.media.ExifInterface(in)
+                        .getAttributeInt(android.media.ExifInterface.TAG_ORIENTATION, 1);
+            } catch (Throwable ignored) {}
+            int w = bmp.getWidth(), h = bmp.getHeight();
+            float scale = Math.min(1f, (float) PHOTO_MAX_PX / Math.max(w, h));
+            if (scale < 1f && w > 0 && h > 0) {
+                bmp = android.graphics.Bitmap.createScaledBitmap(bmp,
+                        Math.max(1, Math.round(w * scale)), Math.max(1, Math.round(h * scale)), true);
+            }
+            if (orientation != 1) {
+                android.graphics.Matrix m = new android.graphics.Matrix();
+                switch (orientation) {
+                    case 2: m.postScale(-1, 1); break;
+                    case 3: m.postRotate(180); break;
+                    case 4: m.postScale(1, -1); break;
+                    case 5: m.postRotate(90); m.postScale(-1, 1); break;
+                    case 6: m.postRotate(90); break;
+                    case 7: m.postRotate(270); m.postScale(-1, 1); break;
+                    case 8: m.postRotate(270); break;
+                    default: break;
+                }
+                try {
+                    android.graphics.Bitmap rotated = android.graphics.Bitmap.createBitmap(
+                            bmp, 0, 0, bmp.getWidth(), bmp.getHeight(), m, true);
+                    if (rotated != null && rotated != bmp) { bmp.recycle(); bmp = rotated; }
+                } catch (Throwable ignored) {}
+            }
+            cleanupOldPicks();
+            java.io.File out = new java.io.File(getCacheDir(), "sut_photo_" + System.currentTimeMillis() + ".jpg");
+            try (java.io.FileOutputStream fos = new java.io.FileOutputStream(out)) {
+                bmp.compress(android.graphics.Bitmap.CompressFormat.JPEG, 88, fos);
+                fos.flush();
+            } finally { try { bmp.recycle(); } catch (Throwable ignored) {} }
+            if (out.length() <= 0) return source;
+            return Uri.parse("content://" + PhotoProvider.AUTHORITY + "/" + out.getName());
+        } catch (Throwable t) {
+            Log.w(TAG, "preparePickedImage: " + t);
+            return source;
+        }
+    }
+
+    private void cleanupOldPicks() {
+        try {
+            java.io.File[] files = getCacheDir().listFiles();
+            if (files == null) return;
+            long limit = System.currentTimeMillis() - 24L * 3600L * 1000L;
+            for (java.io.File f : files) {
+                if (f.getName().startsWith("sut_photo_") && f.lastModified() < limit) {
+                    //noinspection ResultOfMethodCallIgnored
+                    f.delete();
+                }
+            }
+        } catch (Throwable ignored) {}
+    }
+
     /** Appareil photo : sortie vers MediaStore (aucune dépendance androidx nécessaire). */
     private boolean openCamera() {
         try {
@@ -335,16 +420,30 @@ public class MainActivity extends Activity {
         if (req == REQ_FILE) {
             Uri[] result = null;
             if (res == RESULT_OK) {
+                Uri picked = null;
+                boolean fromCamera = false;
                 if (cameraOutputUri != null) {
-                    result = new Uri[]{ cameraOutputUri };
+                    picked = cameraOutputUri;
+                    fromCamera = true;
                 } else if (data != null) {
                     if (data.getClipData() != null) {
                         int n = data.getClipData().getItemCount();
                         result = new Uri[n];
-                        for (int k = 0; k < n; k++) result[k] = data.getClipData().getItemAt(k).getUri();
+                        for (int k = 0; k < n; k++) {
+                            result[k] = preparePickedImage(data.getClipData().getItemAt(k).getUri());
+                        }
                     } else if (data.getData() != null) {
-                        result = new Uri[]{ data.getData() };
+                        picked = data.getData();
                     }
+                }
+                if (picked != null) {
+                    Uri processed = preparePickedImage(picked);
+                    // la capture caméra est une copie temporaire créée par l'app : on la retire
+                    // de la galerie une fois la version retraitée prête.
+                    if (fromCamera && processed != null && !processed.equals(picked)) {
+                        try { getContentResolver().delete(picked, null, null); } catch (Throwable ignored) {}
+                    }
+                    result = new Uri[]{ processed };
                 }
             }
             if (filePathCallback != null) {
