@@ -86,25 +86,10 @@ public class MainActivity extends Activity {
         askPermissions();
     }
 
+    /* APK admin : aucune permission d'exécution (ni caméra, ni localisation, ni stockage).
+       L'export Excel passe par le sélecteur de documents (SAF), qui n'en demande aucune. */
     private void askPermissions() {
-        if (Build.VERSION.SDK_INT < 23) return;
-        java.util.ArrayList<String> need = new java.util.ArrayList<>();
-        need.add(Manifest.permission.CAMERA);
-        need.add(Manifest.permission.ACCESS_FINE_LOCATION);
-        need.add(Manifest.permission.ACCESS_COARSE_LOCATION);
-        if (Build.VERSION.SDK_INT >= 33) {
-            need.add(Manifest.permission.READ_MEDIA_IMAGES);
-            need.add(Manifest.permission.POST_NOTIFICATIONS);
-        } else {
-            need.add(Manifest.permission.READ_EXTERNAL_STORAGE);
-            need.add(Manifest.permission.WRITE_EXTERNAL_STORAGE);
-        }
-        java.util.ArrayList<String> missing = new java.util.ArrayList<>();
-        for (String p : need) {
-            if (Build.VERSION.SDK_INT >= 33 && p.equals(Manifest.permission.WRITE_EXTERNAL_STORAGE)) continue;
-            if (checkSelfPermission(p) != PackageManager.PERMISSION_GRANTED) missing.add(p);
-        }
-        if (!missing.isEmpty()) requestPermissions(missing.toArray(new String[0]), REQ_PERMS);
+        // rien à demander
     }
 
     private void configure(WebView w) {
