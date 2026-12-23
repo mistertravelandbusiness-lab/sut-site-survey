@@ -1,14 +1,43 @@
 /* SUT Survey — service worker (cache app-shell pour usage terrain hors ligne) */
-const CACHE = 'sut-v1';
+const CACHE = 'sut-v2';
 const ASSETS = [
   './', './index.html', './manifest.json', './css/app.css',
   './vendor/supabase.js', './vendor/xlsx.full.min.js',
   './js/fields.js', './js/ui.js', './js/photos.js', './js/app.js',
   './js/report.js', './js/export.js', './js/admin.js',
   './img/icon-192.png', './img/icon-512.png',
-  './img/examples/01-panorama.jpg', './img/examples/02-antenne.jpg',
-  './img/examples/03-acces.jpg', './img/examples/04-local-technique.jpg',
-  './img/examples/05-sol.jpg', './img/examples/06-village.jpg'
+  './img/examples/acces.jpg',
+  './img/examples/antenne.jpg',
+  './img/examples/az_030.jpg',
+  './img/examples/az_060.jpg',
+  './img/examples/az_090.jpg',
+  './img/examples/az_120.jpg',
+  './img/examples/az_150.jpg',
+  './img/examples/az_210.jpg',
+  './img/examples/az_240.jpg',
+  './img/examples/az_270.jpg',
+  './img/examples/az_300.jpg',
+  './img/examples/az_330.jpg',
+  './img/examples/az_nord.jpg',
+  './img/examples/az_sud.jpg',
+  './img/examples/building_1.jpg',
+  './img/examples/building_2.jpg',
+  './img/examples/local.jpg',
+  './img/examples/obstacle_photo.jpg',
+  './img/examples/overview_2.jpg',
+  './img/examples/pano.jpg',
+  './img/examples/power_access_1.jpg',
+  './img/examples/power_access_2.jpg',
+  './img/examples/power_available_photo.jpg',
+  './img/examples/power_distance_photo.jpg',
+  './img/examples/power_sketch.jpg',
+  './img/examples/power_source_1.jpg',
+  './img/examples/power_source_2.jpg',
+  './img/examples/road_extra.jpg',
+  './img/examples/site_location.jpg',
+  './img/examples/site_sketch.jpg',
+  './img/examples/sol.jpg',
+  './img/examples/village.jpg'
 ];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()).catch(() => {}));

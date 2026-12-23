@@ -52,10 +52,14 @@ Tous les champs sont **vides** à la création. Sous chaque champ, les valeurs a
 - Chaque emplacement propose **📷 Appareil photo** et **🖼️ Galerie** (les deux autorisations sont demandées par l'APK).
 - Les photos sont **compressées** automatiquement (max 1600 px) avant l'envoi : rapide même en 3G.
 - Les images livrées avec l'application sont marquées **EXEMPLE** : ce sont des **modèles de cadrage**.
+  Les 34 emplacements sont visibles dans la grille ; **32** affichent une photo d'exemple (les 2 restants —
+  *Plaque / panneau site* et *Équipe sur site* — n'ont pas encore de modèle).
   Dès que tu prends ta propre photo, elle remplace l'exemple.
-- **Remplace les exemples** : dépose tes photos dans `web/img/examples/` en gardant les mêmes noms
-  (`01-panorama.jpg`, `02-antenne.jpg`, `03-acces.jpg`, `04-local-technique.jpg`, `05-sol.jpg`, `06-village.jpg`).
-  Le build APK et le site se mettent à jour automatiquement.
+- **Remplace les exemples** : dépose tes nouvelles photos dans `user-app/img/examples/` (et `admin-app/img/examples/`)
+  avec le **nom de l'emplacement** (`pano.jpg`, `antenne.jpg`, `acces.jpg`, `local.jpg`, `sol.jpg`, `village.jpg`,
+  `az_nord.jpg`, `az_030.jpg` … `building_2.jpg`, `site_location.jpg`, `power_available_photo.jpg`,
+  `power_access_1.jpg`, `power_sketch.jpg` …). Le build APK les embarque automatiquement.
+  Les exemples ne sont jamais envoyés à la base ni exportés dans l'Excel.
 
 ### Éviter les erreurs de rapport / décalage / faux cadrage
 L'application t'aide :

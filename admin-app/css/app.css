@@ -112,7 +112,7 @@ main{max-width:1240px;margin:auto;padding:12px 12px 108px}
 .hero{position:relative;overflow:hidden;border-radius:20px;border:1px solid var(--line);
   padding:20px 16px;margin:12px 0;background:linear-gradient(120deg,rgba(245,158,11,.16),transparent 55%),#0b1330;
   box-shadow:var(--deep)}
-.hero .herobg{position:absolute;inset:0;background:url(../img/examples/01-panorama.jpg) center/cover;opacity:.34;
+.hero .herobg{position:absolute;inset:0;background:url(../img/examples/pano.jpg) center/cover;opacity:.34;
   animation:kenburns 26s ease-in-out infinite alternate}
 .hero .herobg::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,rgba(6,11,24,.95) 18%,rgba(6,11,24,.55) 65%,rgba(6,11,24,.85))}
 .hero>*{position:relative}
@@ -200,6 +200,11 @@ select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,#9
   background:rgba(6,11,24,.85)!important;border:1px solid rgba(255,255,255,.25)!important;color:#fff!important;
   font-size:13px;display:flex;align-items:center;justify-content:center;box-shadow:none!important}
 
+/* Emplacement vide montrant un modèle : image estompée + badge EXEMPLE */
+.pslot.exslot{border-style:dashed;border-color:rgba(59,130,246,.55)}
+.pslot.exslot img{opacity:.62;filter:saturate(.72)}
+.pslot.exslot .ex{background:rgba(59,130,246,.95)}
+
 /* ---------------- Bottom nav (mobile) ---------------- */
 #bottomnav{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;gap:4px;
   padding:7px 8px calc(7px + env(safe-area-inset-bottom));
@@ -215,7 +220,7 @@ select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,#9
 
 /* ---------------- Lock / login ---------------- */
 #lock{position:fixed;inset:0;z-index:99;display:flex;align-items:center;justify-content:center;padding:16px;
-  background:linear-gradient(rgba(4,7,16,.82),rgba(4,7,16,.94)),url(../img/examples/01-panorama.jpg) center/cover}
+  background:linear-gradient(rgba(4,7,16,.82),rgba(4,7,16,.94)),url(../img/examples/pano.jpg) center/cover}
 .lockbox{background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.01)),#0c1430;
   border:1px solid var(--line);border-top-color:rgba(255,255,255,.22);border-radius:22px;padding:24px;
   max-width:410px;width:100%;box-shadow:0 30px 80px rgba(0,0,0,.65);animation:riseIn .45s cubic-bezier(.22,.9,.3,1)}

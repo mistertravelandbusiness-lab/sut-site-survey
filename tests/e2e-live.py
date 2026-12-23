@@ -95,7 +95,7 @@ async def main():
         n_slots = await page.locator(".pslot").count()
         ok(f"{n_slots} emplacements photo affichés")
 
-        photo = f"{ROOT}/user-app/img/examples/01-panorama.jpg"
+        photo = f"{ROOT}/user-app/img/examples/pano.jpg"
         await page.locator("[data-shot='pano']").first.click()
         await page.wait_for_selector("[data-act='camera']", timeout=6000)
         async with page.expect_file_chooser(timeout=8000) as fc_info:

@@ -119,9 +119,13 @@ jobs:
             test "$SIZE" -gt 500000 || (echo "APK SUSPECT" && exit 1)
             for f in assets/www/index.html assets/www/supabase-config.js assets/www/vendor/supabase.js \
                      assets/www/vendor/xlsx.full.min.js assets/www/vendor/exceljs.min.js \
-                     assets/www/assets/report-template.xlsx assets/www/img/examples/01-panorama.jpg; do
+                     assets/www/assets/report-template.xlsx assets/www/img/examples/pano.jpg; do
               unzip -l "$APK" | grep -q "$f" || (echo "MANQUANT $f dans $APK" && exit 1)
             done
+            # les 32 photos d'exemple doivent être embarquées (une par emplacement du rapport)
+            NB_EX=$(unzip -l "$APK" | grep -c "assets/www/img/examples/.*\.jpg")
+            echo "   exemples embarqués: $NB_EX"
+            test "$NB_EX" -ge 32 || (echo "EXEMPLES MANQUANTS ($NB_EX/32)" && exit 1)
             unzip -l "$APK" | grep -q "classes.dex" || (echo "DEX MANQUANT" && exit 1)
             $AAPT dump badging "$APK" | grep -E "^package:|^application-label|^launchable-activity" || (echo "BADGING ECHEC" && exit 1)
             $AAPT dump badging "$APK" | grep -q "application-icon" || (echo "ICONE MANQUANTE" && exit 1)

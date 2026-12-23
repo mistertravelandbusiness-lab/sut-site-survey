@@ -77,6 +77,15 @@ function photoGridHTML(){
         <button class="cam" data-shot="${s.key}" title="Prendre une photo">📷</button>
       </div>`;
     }
+    // Emplacement vide : si un modèle existe, on l'affiche en EXEMPLE (cadrage conseillé)
+    if (s.example){
+      return `<div class="pslot exslot ${s.required ? 'required' : ''}">
+        <img src="${s.example}" alt="" loading="lazy" onclick="openLightbox('${s.example}','${esc(s.label)} — exemple de cadrage')">
+        <div class="lbl">${esc(s.label)}${s.required ? ' *' : ''}</div>
+        <div class="ex">EXEMPLE</div>
+        <button class="cam" data-shot="${s.key}" title="Prendre ma photo">📷</button>
+      </div>`;
+    }
     return `<div class="pslot ${s.required ? 'required' : ''}">
       <div class="ph" data-shot="${s.key}"><b>📷</b>${esc(s.label)}${s.required ? ' *' : ''}<br><span style="font-size:9px;opacity:.75">appareil ou galerie</span></div>
     </div>`;

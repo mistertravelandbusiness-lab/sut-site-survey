@@ -733,9 +733,9 @@ function demoReports(){
   return [{
     id:'local-demo', locality_id:'ORA-BEJ-0142', locality_name:'Bir el Djir – Hai Es Salem',
     site_type:'Greenfield', region:'Oranie', commune:'Bir el Djir', date:todayISO(),
-    photo_slots:{ pano:'img/examples/01-panorama.jpg', antenne:'img/examples/02-antenne.jpg',
-                  acces:'img/examples/03-acces.jpg', local:'img/examples/04-local-technique.jpg',
-                  sol:'img/examples/05-sol.jpg', village:'img/examples/06-village.jpg' }
+    photo_slots:{ pano:'img/examples/pano.jpg', antenne:'img/examples/antenne.jpg',
+                  acces:'img/examples/acces.jpg', local:'img/examples/local.jpg',
+                  sol:'img/examples/sol.jpg', village:'img/examples/village.jpg' }
   }];
 }
 function enterDemo(){
