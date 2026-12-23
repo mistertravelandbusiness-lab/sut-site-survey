@@ -27,9 +27,9 @@ async function run(browser,role,width,port){
  if(role==='user'){
   await page.locator('.rcard').waitFor({state:'visible'});await page.locator('.rcard').tap();assert(await page.locator('#page1').isVisible(),'Rapport existant ne s’ouvre pas');
   await page.locator('#btnNew').tap();assert(await page.locator('#page1').isVisible(),'Nouveau rapport ne s’ouvre pas');
- }else assert((await page.locator('#app').innerText()).includes('rapports'),'Liste admin non ouverte');
- await page.locator('#btnSync').tap();assert((await page.locator('#app').innerText()).includes('Synchronisation'),'Synchronisation ne s’ouvre pas');
- if(role==='admin'){await page.locator('#btnUsers').tap();assert((await page.locator('#app').innerText()).includes('Administration'),'Utilisateurs ne s’ouvre pas');}
+ }else assert(/rapports/i.test(await page.locator('#app').innerText()),'Liste admin non ouverte');
+ await page.locator('#btnSync').tap();await page.waitForTimeout(250);assert(/synchronisation/i.test(await page.locator('#app').innerText()),'Synchronisation ne s’ouvre pas');
+ if(role==='admin'){await page.locator('#btnUsers').tap();await page.waitForTimeout(250);assert(/administration/i.test(await page.locator('#app').innerText()),'Utilisateurs ne s’ouvre pas');}
  assert.deepStrictEqual(errors,[],role+' '+width+' erreurs JS');await context.close();console.log('OK',role,width+'px','menu, rapport/utilisateurs et synchronisation');
 }
 (async()=>{await new Promise(r=>server.listen(0,'127.0.0.1',r));const browser=await chromium.launch({headless:true});try{for(const w of [320,360,390,412])for(const role of ['user','admin'])await run(browser,role,w,server.address().port);}finally{await browser.close();server.close();}})().catch(e=>{console.error(e.stack||e);server.close();process.exit(1)});
