@@ -52,8 +52,8 @@ Tous les champs sont **vides** à la création. Sous chaque champ, les valeurs a
 - Chaque emplacement propose **📷 Appareil photo** et **🖼️ Galerie** (les deux autorisations sont demandées par l'APK).
 - Les photos sont **compressées** automatiquement (max 1600 px) avant l'envoi : rapide même en 3G.
 - Les images livrées avec l'application sont marquées **EXEMPLE** : ce sont des **modèles de cadrage**.
-  Les 34 emplacements sont visibles dans la grille ; **32** affichent une photo d'exemple (les 2 restants —
-  *Plaque / panneau site* et *Équipe sur site* — n'ont pas encore de modèle).
+  Les **34** emplacements affichent une image : 32 photos réelles comme modèle de cadrage + 2 images
+  **neutres** (*Plaque / panneau site*, *Équipe sur site*) « Photo à venir », à remplacer par tes photos.
   Dès que tu prends ta propre photo, elle remplace l'exemple.
 - **Remplace les exemples** : dépose tes nouvelles photos dans `user-app/img/examples/` (et `admin-app/img/examples/`)
   avec le **nom de l'emplacement** (`pano.jpg`, `antenne.jpg`, `acces.jpg`, `local.jpg`, `sol.jpg`, `village.jpg`,

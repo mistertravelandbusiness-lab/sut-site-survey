@@ -24,7 +24,7 @@ Les champs sont **vides** : les valeurs proposées dessous sont des **suggestion
 
 Chaque emplacement propose **📷 Appareil photo** et **🖼️ Galerie** (permission Android déclarée).
 Les images d'exemple (`user-app/img/examples/`, un fichier par emplacement — `pano.jpg`, `antenne.jpg`,
-`az_030.jpg`, `building_2.jpg` … — **32 modèles** sur 34 emplacements) servent de **modèle de cadrage** :
+`az_030.jpg`, `building_2.jpg` … — **34 modèles**, dont 2 images neutres « Photo à venir ») servent de **modèle de cadrage** :
 elles s'affichent estompées avec le badge **EXEMPLE** dans la grille du rapport, ne sont jamais envoyées
 à la base, jamais exportées dans l'Excel, et disparaissent dès que l'utilisateur prend sa photo.
 Chaque cliché est compressé, daté et Géotagué (locality + date + GPS incrustés) avant l'envoi
