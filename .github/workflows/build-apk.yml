@@ -161,7 +161,7 @@ jobs:
           cp android/user/build/outputs/apk/release/user-release.apk   dist/SUT-Survey-Rapports-v1.0.apk
           cp android/admin/build/outputs/apk/debug/admin-debug.apk     dist/SUT-Survey-Admin-v1.0-debug.apk
           cp android/user/build/outputs/apk/debug/user-debug.apk       dist/SUT-Survey-Rapports-v1.0-debug.apk
-          cd dist && sha256sum *.apk > CHECKSUMS.sha256 && ls -la
+          (cd dist && sha256sum *.apk > CHECKSUMS.sha256 && ls -la)
           { echo "SUT Survey — certificat de signature release"; echo "DN : C=DZ, O=SUT, CN=SUT Site Survey"; echo "SHA-256 : $(cat /tmp/signing-fp.txt)"; } > dist/SIGNING.txt
           cat dist/SIGNING.txt
 
