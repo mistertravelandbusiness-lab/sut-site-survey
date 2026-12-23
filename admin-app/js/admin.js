@@ -123,11 +123,43 @@ async function loadAll(){
         <td class="small">${esc(unameById[r.user_id] || '—')}</td>
         <td class="small">${fmtDate(r.date)}</td>
         <td class="mono">${Object.keys(r.photo_slots || {}).length}</td>
-        <td><button class="sm ghost" onclick="exportSingle('${r.id}')">⬇</button></td>
+        <td style="white-space:nowrap">
+          <button class="sm ghost" onclick="exportSingle('${r.id}')" title="Exporter en Excel">⬇</button>
+          <button class="sm red" onclick="hardDeleteReport('${r.id}','${esc(r.locality_id || r.locality_name || '')}')" title="Supprimer définitivement">🗑️</button>
+        </td>
       </tr>`).join('')}</table></div></div>`
       : `<div class="card empty"><div class="big">🔍</div><b>Aucun rapport</b></div>`;
   };
   render('');
   const q = document.getElementById('qAll');
   if (q) q.oninput = () => render(q.value);
+}
+
+
+/* ---------------------------------------------------------------------
+   Suppression DÉFINITIVE d'un rapport (admin) — RPC hard_delete_rapport
+   Supprime la ligne en base (DELETE) ; les photos du bucket sont
+   également retirées du Storage.
+   --------------------------------------------------------------------- */
+async function hardDeleteReport(id, label){
+  const ok = await confirmDialog(
+    'Supprimer définitivement ce rapport ?',
+    (label ? label + ' — ' : '') + 'La ligne et ses photos seront effacées sans possibilité de récupération.',
+    'Supprimer définitivement');
+  if (!ok) return;
+  if (DEMO){ ALL_REPORTS = ALL_REPORTS.filter(r => r.id !== id); route('all'); return; }
+  try {
+    const rep = ALL_REPORTS.find(r => r.id === id);
+    const { error } = await sb.rpc('hard_delete_rapport', { p_id: id });
+    if (error) throw error;
+    // nettoyage des photos (best effort)
+    const paths = Object.values((rep && rep.photo_slots) || {})
+      .filter(p => p && !String(p).startsWith('local:') && !String(p).startsWith('img/examples/'));
+    if (paths.length){
+      try { await sb.storage.from('rapports').remove(paths); } catch (_){}
+    }
+    ALL_REPORTS = ALL_REPORTS.filter(r => r.id !== id);
+    toast('Rapport supprimé définitivement');
+    route('all');
+  } catch (e){ toast(e.message || 'Suppression impossible', 'err'); }
 }

@@ -142,10 +142,10 @@ jobs:
       - name: Renomme + checksums
         run: |
           mkdir -p dist
-          cp android/admin/build/outputs/apk/release/admin-release.apk dist/SUT-Admin-v1.0.apk
-          cp android/user/build/outputs/apk/release/user-release.apk   dist/SUT-Survey-v1.0.apk
-          cp android/admin/build/outputs/apk/debug/admin-debug.apk     dist/SUT-Admin-v1.0-debug.apk
-          cp android/user/build/outputs/apk/debug/user-debug.apk       dist/SUT-Survey-v1.0-debug.apk
+          cp android/admin/build/outputs/apk/release/admin-release.apk dist/SUT-Survey-Admin-v1.0.apk
+          cp android/user/build/outputs/apk/release/user-release.apk   dist/SUT-Survey-Rapports-v1.0.apk
+          cp android/admin/build/outputs/apk/debug/admin-debug.apk     dist/SUT-Survey-Admin-v1.0-debug.apk
+          cp android/user/build/outputs/apk/debug/user-debug.apk       dist/SUT-Survey-Rapports-v1.0-debug.apk
           cd dist && sha256sum *.apk > CHECKSUMS.sha256 && ls -la
 
       - name: Publie la release (2 APK téléchargeables)
@@ -156,15 +156,17 @@ jobs:
           body: |
             Deux applications installables :
 
-            **SUT-Survey-v1.0.apk** — application terrain (utilisateurs)
+            **SUT-Survey-Rapports-v1.0.apk** — application terrain (utilisateurs)
             - inscription libre, chacun ne voit que ses rapports
-            - rapports 2 pages, GPS, 10 emplacements photos (appareil + galerie)
+            - rapports 2 pages, GPS, 34 emplacements photos (appareil + galerie)
             - export Excel nommé par Locality ID
 
-            **SUT-Admin-v1.0.apk** — application administrateur
+            **SUT-Survey-Admin-v1.0.apk** — application administrateur
             - tableau de bord, liste des comptes
             - suppression d'un utilisateur
             - consultation de tous les rapports + export
+            - suppression définitive d'un rapport (hard delete)
+            - suspension / rétablissement de l'accès à l'application
 
             Installation : télécharger le `.apk`, autoriser « Installer des applications inconnues ».
           files: dist/*.apk
