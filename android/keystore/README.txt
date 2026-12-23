@@ -3,7 +3,7 @@
 Les APK publiés par la CI sont signés avec la clé privée de release du client :
 
 - alias            : sutsurvey
-- certificat       : CN=SUT Site Survey, O=SUT, C=DZ (RSA 2048, valide jusqu'au 01/01/2056)
+- certificat       : C=DZ, O=SUT, CN=SUT Site Survey (RSA 2048, valide jusqu'au 01/01/2056)
 - empreinte SHA-256: 17b51b6bea909e4df75b0ad57703244cdd91ed524b6621a74c6bf77275e2f4e9
 
 Fichier keystore : android/keystore/sut-release.p12 (PKCS#12 — NON versionné, voir .gitignore)

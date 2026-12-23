@@ -161,7 +161,7 @@ Android 7 (API 24) minimum. Aucun Play Store nécessaire.
 ## 9. Signature et mises à jour
 
 Les APK sont signés avec une **clé privée de release** (keystore PKCS#12, alias `sutsurvey`,
-certificat `CN=SUT Site Survey, O=SUT, C=DZ`). L'empreinte SHA-256 du certificat est publiée
+certificat `C=DZ, O=SUT, CN=SUT Site Survey`). L'empreinte SHA-256 du certificat est publiée
 dans `SIGNING.txt` sur la page de chaque release.
 
 - Même clé pour toutes les versions → une nouvelle version s'installe par-dessus l'ancienne

@@ -110,7 +110,7 @@ aucune permission de stockage n'est nécessaire.
 ## Signature
 
 Les APK de release sont signés avec une **clé privée de release** (keystore PKCS#12, alias
-`sutsurvey`, `CN=SUT Site Survey, O=SUT, C=DZ`, RSA 2048, valide jusqu'en 2056) :
+`sutsurvey`, `C=DZ, O=SUT, CN=SUT Site Survey`, RSA 2048, valide jusqu'en 2056) :
 
 - keystore fourni à la CI via le secret **`SUT_KEYSTORE_B64`** + `KEYSTORE_PASSWORD`,
   `KEY_ALIAS`, `KEY_PASSWORD` (voir `android/keystore/README.txt`) ;
