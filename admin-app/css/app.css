@@ -1,7 +1,6 @@
 /* =====================================================================
    SUT Survey — Design system
-   Thème / boutons / animations repris de la méthode du repo de référence
-   (location-voitures-dz) : navy #060b18, accent or #f59e0b, boutons 3D
+   Design system SUT : navy #060b18, accent or #f59e0b, boutons 3D
    avec ripple, cards glass, pageIn / cardIn / drawerSlideIn / toastPop.
    ===================================================================== */
 :root{

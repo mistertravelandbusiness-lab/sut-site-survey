@@ -1,6 +1,6 @@
 name: Build APKs — SUT (Admin + Utilisateur)
 
-# Méthode reprise du repo de référence (ribeiro) :
+# Méthode :
 #   projets Gradle multi-modules, un module par APK, les assets web sont
 #   copiés depuis <app>-app/ vers android/<module>/src/main/assets/www
 #   par android/prepare_assets.sh, puis vérification des APK et publication
