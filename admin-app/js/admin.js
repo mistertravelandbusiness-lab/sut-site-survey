@@ -85,6 +85,7 @@ function viewAll(){
     <div class="sectitle">Tous les rapports</div>
     <div class="card" style="padding:11px">
       <input id="qAll" placeholder="🔍 Filtrer : locality, user, date…" style="margin:0">
+      <button class="ghost sm" style="margin-top:9px" onclick="purgeOrphanPhotos()">🧹 Purger les photos orphelines du bucket</button>
     </div>
     <div id="allList"><div class="card"><div class="loader"></div></div></div>`;
 }
@@ -137,9 +138,36 @@ async function loadAll(){
 
 
 /* ---------------------------------------------------------------------
-   Suppression DÉFINITIVE d'un rapport (admin) — RPC hard_delete_rapport
-   Supprime la ligne en base (DELETE) ; les photos du bucket sont
-   également retirées du Storage.
+   Bucket : quels fichiers sont encore présents dans le Storage ?
+   (helper commun à la suppression définitive et à la purge)
+   --------------------------------------------------------------------- */
+async function bucketPathsStillPresent(paths){
+  const still = [];
+  if (!sb.storage || typeof sb.storage.from !== 'function') return paths.slice();
+  const byFolder = {};
+  paths.forEach(p => {
+    const s = String(p), i = s.lastIndexOf('/');
+    const folder = i >= 0 ? s.slice(0, i) : '';
+    (byFolder[folder] = byFolder[folder] || []).push(s.slice(i + 1));
+  });
+  for (const [folder, names] of Object.entries(byFolder)){
+    try {
+      const { data } = await sb.storage.from('rapports').list(folder, { limit: 1000 });
+      const present = new Set((data || []).map(o => o.name));
+      names.forEach(n => { if (present.has(n)) still.push(folder ? folder + '/' + n : n); });
+    } catch (_){
+      // impossible de lister : on considère les fichiers comme non vérifiés
+      names.forEach(n => still.push(folder ? folder + '/' + n : n));
+    }
+  }
+  return still;
+}
+
+/* ---------------------------------------------------------------------
+   Suppression DÉFINITIVE d'un rapport (admin)
+   1. la ligne est effacée en base (RPC hard_delete_rapport)
+   2. les photos sont retirées du bucket
+   3. on VÉRIFIE que les fichiers ont bien disparu et on le dit à l'écran
    --------------------------------------------------------------------- */
 async function hardDeleteReport(id, label){
   const ok = await confirmDialog(
@@ -149,17 +177,84 @@ async function hardDeleteReport(id, label){
   if (!ok) return;
   if (DEMO){ ALL_REPORTS = ALL_REPORTS.filter(r => r.id !== id); route('all'); return; }
   try {
+    // chemins de photos relus juste avant la suppression (l'aperçu peut être périmé)
     const rep = ALL_REPORTS.find(r => r.id === id);
+    let slots = (rep && rep.photo_slots) || {};
+    try {
+      const { data: rows } = await sb.from('rapports').select('photo_slots').eq('id', id);
+      if (rows && rows[0]) slots = parseSlots(rows[0].photo_slots);
+    } catch (_){}
+    const paths = Object.values(slots)
+      .filter(p => p && !String(p).startsWith('local:') && !String(p).startsWith('img/examples/')
+                && !/^https?:/i.test(String(p)))
+      .map(String);
+
     const { error } = await sb.rpc('hard_delete_rapport', { p_id: id });
     if (error) throw error;
-    // nettoyage des photos (best effort)
-    const paths = Object.values((rep && rep.photo_slots) || {})
-      .filter(p => p && !String(p).startsWith('local:') && !String(p).startsWith('img/examples/'));
-    if (paths.length){
-      try { await sb.storage.from('rapports').remove(paths); } catch (_){}
-    }
     ALL_REPORTS = ALL_REPORTS.filter(r => r.id !== id);
-    toast('Rapport supprimé définitivement');
+
+    // retrait des photos du bucket
+    if (paths.length && sb.storage && typeof sb.storage.from('rapports').remove === 'function'){
+      try { await sb.storage.from('rapports').remove(paths); } catch (_){}
+      const still = await bucketPathsStillPresent(paths);
+      if (still.length){
+        // une seconde tentative (problème réseau passager)
+        try { await sb.storage.from('rapports').remove(still); } catch (_){}
+        const left = await bucketPathsStillPresent(still);
+        if (left.length){
+          toast(`Rapport supprimé, mais ${left.length} photo(s) restent dans le bucket — réessayez`, 'err');
+          route('all');
+          return;
+        }
+      }
+      toast(`Rapport supprimé définitivement · ${paths.length} photo(s) effacée(s) du bucket`);
+    } else {
+      toast('Rapport supprimé définitivement');
+    }
     route('all');
   } catch (e){ toast(e.message || 'Suppression impossible', 'err'); }
+}
+
+/* ---------------------------------------------------------------------
+   Purge des photos orphelines : fichiers du bucket qui ne sont rattachés
+   à AUCUN rapport (échec de nettoyage, ancien bug de suppression…).
+   Parcours : <user_id>/<locality_id>/<fichier>
+   --------------------------------------------------------------------- */
+async function purgeOrphanPhotos(){
+  const ok = await confirmDialog(
+    'Purger les photos orphelines ?',
+    'Supprime du bucket les fichiers qui ne sont rattachés à aucun rapport. Les photos des rapports existants ne sont pas touchées.',
+    'Purger');
+  if (!ok) return;
+  if (DEMO) return toast('Mode démo : purge désactivée');
+  try {
+    const { data: rows, error } = await sb.from('rapports').select('photo_slots');
+    if (error) throw error;
+    const referenced = new Set();
+    (rows || []).forEach(r => Object.values(parseSlots(r.photo_slots))
+      .forEach(p => { if (p) referenced.add(String(p)); }));
+
+    const all = [];
+    const ls = (p) => sb.storage.from('rapports').list(p, { limit: 1000 });
+    const { data: lvl1 } = await ls('');
+    for (const u of (lvl1 || [])){
+      if (u.id){ all.push(u.name); continue; }                       // fichier à la racine
+      const { data: lvl2 } = await ls(u.name);
+      for (const loc of (lvl2 || [])){
+        if (loc.id){ all.push(u.name + '/' + loc.name); continue; }  // fichier dans <user>/
+        const { data: lvl3 } = await ls(u.name + '/' + loc.name);
+        (lvl3 || []).forEach(f => { if (f.id) all.push(u.name + '/' + loc.name + '/' + f.name); });
+      }
+    }
+
+    const orphans = all.filter(p => !referenced.has(p));
+    if (!orphans.length) return toast('Aucune photo orpheline dans le bucket');
+
+    for (let i = 0; i < orphans.length; i += 100){
+      try { await sb.storage.from('rapports').remove(orphans.slice(i, i + 100)); } catch (_){}
+    }
+    const left = await bucketPathsStillPresent(orphans);
+    if (left.length) toast(`${orphans.length - left.length} photo(s) orpheline(s) supprimée(s) · ${left.length} restante(s) — réessayez`, 'err');
+    else toast(`${orphans.length} photo(s) orpheline(s) supprimée(s) du bucket`);
+  } catch (e){ toast(e.message || 'Purge impossible', 'err'); }
 }
