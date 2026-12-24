@@ -6,7 +6,10 @@ Application de rapports terrain (2 pages) — photos géolocalisées, export Exc
 - **APK** : onglet *Releases* → `SUT-Survey-Rapports-v1.0.apk` et `SUT-Survey-Admin-v1.0.apk`
 - **Base** : Supabase — projet *SUT Survey* (`cyvmkvhnympziikfiqca`) : tables `users`, `rapports`,
   `sut_app_control`, bucket Storage `rapports`
-- **Schéma complet** : `supabase-schema.sql` (tables, RPC, RLS, Storage)
+- **Schéma complet** : `supabase-schema.sql` — script d'installation **idempotent** à coller dans
+  le SQL Editor : 3 tables, 8 RPC, RLS (dont 2 politiques `RESTRICTIVE`), publication Realtime,
+  bucket `rapports` + 4 politiques Storage. Il reste **une étape manuelle** après exécution :
+  promouvoir le premier administrateur (procédure en fin du fichier SQL).
 
 ## Fonctions
 
@@ -106,6 +109,11 @@ aucune permission de stockage n'est nécessaire.
 - `python3 tests/e2e-live.py` — test réel de bout en bout contre le projet Supabase
   (inscription → rapport + photo → base + Storage → export Excel → console admin).
   Variables : `ADMIN_USER` / `ADMIN_PASS` pour la partie admin.
+- `python3 tests/schema-dryrun.py` — banc d'essai du schéma sur un PostgreSQL **local**
+  (`pip install pgserver psycopg[binary]`, aucun accès au projet requis) : exécute
+  `supabase-schema.sql`, vérifie son idempotence, puis contrôle les RLS sur des cas réels
+  (isolation entre deux utilisateurs, refus d'auto-promotion admin, `hard_delete_rapport`,
+  `delete_user`, coupure d'accès, chemin des photos). 24 contrôles.
 
 ## Signature
 

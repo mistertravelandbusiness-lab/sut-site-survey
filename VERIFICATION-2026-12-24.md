@@ -54,3 +54,55 @@ administrateur, et la RPC a été validée sur son contrôle d'accès.
 
 Ces éléments sont invisibles côté utilisateur (rapport supprimé) et peuvent être
 purgés depuis la console admin (suppression définitive) si besoin.
+
+---
+
+# Deuxième passe — 24/12/2026 (soir)
+
+## 5. Le fichier `supabase-schema.sql` n'était PAS exécutable tel quel
+
+Le dump régénéré le 23/12 était fidèle aux tables et aux fonctions, mais **pas aux politiques**.
+Trois défauts corrigés dans le fichier livré :
+
+| # | Défaut du dump | Conséquence | Correction |
+|---|---|---|---|
+| 1 | Les portails `sut_reports_access_gate` et `sut_users_access_gate` étaient écrits **sans `AS RESTRICTIVE`** | Les politiques RLS permissives se combinent en **OU** : tout utilisateur connecté aurait lu **tous** les rapports et **tous** les comptes. Fuite de données. | `as restrictive` rétabli (conforme aux migrations d'origine) |
+| 2 | `get_profile()` était la version **avant correctif** | Appel sans session → `insert ... values (NULL, …)` → erreur 23502 / HTTP 400 dans les journaux. C'est bien ce que renvoie le projet en ligne aujourd'hui. | Version corrigée (sortie immédiate si `auth.uid() is null`) |
+| 3 | Ni `search_path` épinglé, ni `GRANT/REVOKE` sur les fonctions, ni `ALTER PUBLICATION supabase_realtime` | Durcissement absent sur une installation neuve ; et **aucun temps réel** (liste des rapports + coupure d'accès instantanée ne fonctionnent pas) | `SET search_path` sur les 8 fonctions, `revoke/grant` explicites, ajout de `rapports` et `sut_app_control` à la publication |
+
+> ⚠️ **Ne pas exécuter l'ancien fichier** sur le projet en ligne : il aurait remplacé les
+> portails `RESTRICTIVE` par des portails permissifs, cassant l'isolation.
+
+## 6. Banc d'essai réel du fichier SQL (PostgreSQL 17 local)
+
+`tests/schema-dryrun.py` (pgserver + psycopg, aucun accès au projet) : **24/24 contrôles OK**.
+
+- script exécuté sans erreur, **puis ré-exécuté** (idempotence) ✔
+- 3 tables · 8 fonctions · 8 politiques publiques · 4 politiques Storage · 2 portails `RESTRICTIVE`
+  · 2 tables dans `supabase_realtime` ✔
+- **isolation** : u1 ne voit que son rapport et son profil ; ne peut ni écrire ni supprimer chez u2 ✔
+- **auto-promotion admin refusée** (RLS) ✔
+- `hard_delete_rapport`, `delete_user`, `sut_set_access` fonctionnels pour un admin ✔
+- accès coupé → l'utilisateur ne voit plus rien, l'admin garde l'accès ✔
+- photo acceptée dans son propre dossier `<uid>/…`, refusée dans celui d'autrui ✔
+- `get_profile()` sans session → `null`, aucune écriture ✔
+- **comparaison** : l'ancien dump, exécuté dans les mêmes conditions, laisse u1 voir
+  **2 rapports et 2 comptes** → la fuite est reproduite et corrigée.
+
+## 7. Nettoyage des données de test
+
+| Élément | État |
+|---|---|
+| Rapport `VERIF E2E` (`0b5080ab…`) | supprimé |
+| Rapport `SECRET VERIF B` (`653f6ebc…`) | supprimé |
+| Photo `4a78fd5f…/SITE-VERIF/antenne-*.jpg` | supprimée (dossier de test vide) |
+| Comptes `verif9067@sut-users.app`, `verifb1432@sut-users.app` | **restants** — la suppression d'un compte `auth` exige un administrateur (`delete_user`) ou le SQL Editor |
+| 2 dossiers photos anciens (`1b788c67…`, `76a8822e…`) | restants — photos orphelines d'essais précédents, purge admin |
+
+## 8. Parcours administrateur — état
+
+- Un compte `admin` **existe** (nom d'utilisateur réservé : la contrainte unique
+  `users_username_uidx` refuse qu'on le réutilise).
+- Le mot de passe documenté `SUTadmin2026!` est **refusé** (`invalid_credentials`) : il a été changé.
+- En attente : le mot de passe admin (ou sa réinitialisation) pour rejouer en ligne la
+  connexion admin → *hard delete* d'un rapport. La logique a déjà été validée en local (point 6).

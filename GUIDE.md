@@ -36,6 +36,19 @@ Dans la page *Releases*, télécharger :
 
 > Mot de passe perdu : dans le tableau de bord Supabase → **Authentication → Users** →
 > compte `admin` → *Reset password*.
+>
+> *Note (projet `cyvmkvhnympziikfiqca`, 24/12/2026)* : le mot de passe d'origine
+> `SUTadmin2026!` n'est plus accepté et le compte `admin` existe bien (nom d'utilisateur
+> réservé). Réinitialisation par SQL Editor, si besoin :
+>
+> ```sql
+> create extension if not exists pgcrypto with schema extensions;
+> update auth.users
+>    set encrypted_password = extensions.crypt('SUTadmin2026!', extensions.gen_salt('bf')),
+>        updated_at = now()
+>  where email = 'admin@sut-users.app';
+> update public.users set role = 'admin' where username = 'admin';
+> ```
 
 ### Collègues — APK *SUT Survey Rapports*
 Chaque collègue installe l'APK → **Créer mon compte** → choisit son nom d'utilisateur et son mot de passe.
