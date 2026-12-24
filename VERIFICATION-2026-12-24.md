@@ -132,3 +132,33 @@ L'exécution du `supabase-schema.sql` corrigé ajoute les deux tables à la publ
 4. `revoke/grant` explicites sur les fonctions et l'interrupteur général.
 5. Portails RLS réécrits **en `RESTRICTIVE`** — c'est déjà leur état effectif en ligne
    (isolation vérifiée), mais le script garantit qu'ils le restent.
+
+## 11. Blocage : pas d'accès privilégié au projet en ligne
+
+Contrôles effectués le 24/12 :
+
+| Crédentiel détenu | Résultat |
+|---|---|
+| PAT `sbp_fcb1…` | `/v1/organizations` → `[]`, `/v1/projects` → `[]`, `/v1/projects/cyvmkvhnympziikfiqca` → **403**. Compte sans organisation : ce n'est pas le compte propriétaire du projet. |
+| Clé `anon` du projet en ligne | valide, mais `/auth/v1/admin/users` → **403 `not_admin`** |
+| Clé `service_role` de l'ancien projet | `/auth/v1/admin/users` → **401 `Invalid API key`** (projet supprimé) |
+| Historique git complet | seule la clé `anon` a jamais été versionnée ; aucun fichier `*.env` (l'ancien `supabase-config.env` a disparu avec l'espace de travail) |
+
+Conséquence : la réinitialisation du mot de passe admin, la suppression des comptes
+`auth` et la purge admin du bucket **ne peuvent pas être faites sans une clé `service_role`
+(ou un PAT du compte propriétaire)**. Tout le reste est prêt.
+
+### Script prêt à l'emploi : `tests/admin-flow.py`
+
+Dès que `SERVICE_KEY` est fournie, ce script exécute **tout par HTTPS, sans SQL** :
+
+1. liste les comptes via l'Admin API et repère `admin@sut-users.app` ;
+2. `PUT /auth/v1/admin/users/{id}` → nouveau mot de passe + `public.users.role='admin'` ;
+3. supprime les comptes `verif…@sut-users.app` ;
+4. purge les dossiers photos orphelins du bucket `rapports` ;
+5. **parcours admin réel** : connexion admin → `is_admin()` → un compte temporaire dépose
+   un rapport + une photo → `hard_delete_rapport` refusé à ce non-admin → accepté à l'admin
+   → rapport absent de la base → photo purgée du bucket ;
+6. supprime le compte temporaire.
+
+Options : `--new-password` (défaut `SUTadmin2026!`), `--dry-run`.
