@@ -133,6 +133,15 @@ aucune permission de stockage n'est nécessaire.
   (isolation entre deux utilisateurs, refus d'auto-promotion admin, `hard_delete_rapport`,
   `delete_user`, coupure d'accès, chemin des photos). 24 contrôles.
 
+## Diagnostic à distance
+
+`supabase-diagnostic.sql` (SQL Editor, sans effet sur les données) crée `public.sut_diag()` :
+elle renvoie en JSON la base réellement connectée, toutes les fonctions `get_profile()`
+présentes (schéma, arguments, corrigée ou non), l'état des comptes `admin@sut-users.app`
+(e-mail confirmé, empreinte de mot de passe, doublons, identités, dernier accès) et celui
+des profils `public.users`. Elle permet de vérifier **que l'éditeur SQL et l'API parlent bien
+du même projet**. À supprimer après usage : `drop function if exists public.sut_diag();`
+
 ## Compte administrateur
 
 Le compte `admin@sut-users.app` (nom d'utilisateur `admin`) est le seul compte autorisé
