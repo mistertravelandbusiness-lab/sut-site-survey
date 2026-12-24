@@ -162,3 +162,49 @@ Dès que `SERVICE_KEY` est fournie, ce script exécute **tout par HTTPS, sans SQ
 6. supprime le compte temporaire.
 
 Options : `--new-password` (défaut `SUTadmin2026!`), `--dry-run`.
+
+## 12. L'application fonctionne-t-elle AVEC le schéma actuellement en ligne ? — OUI
+
+Test du **vrai** `user-app` dans un navigateur headless (Chromium/Playwright) contre le
+projet en ligne, sans aucun SQL : `tests/live-app-check.py` → **10/11**, le seul échec
+étant un hoquet réseau du sandbox (URL publique re-testée séparément : **HTTP 200**,
+96 402 octets = taille de la source, à l'identique).
+
+Parcours observé, sans aucune erreur JavaScript :
+
+| Étape | Résultat |
+|---|---|
+| Inscription `verifui085683@sut-users.app` | session ouverte |
+| Nouveau rapport, page 1 (Localité, Région, Commune, Type de site) | OK |
+| Page 2 : 34 emplacements photo affichés, photo « Panorama » ajoutée | OK |
+| Enregistrement | ligne créée en base, `photo_slots = ['pano\|<uid>/LIVE-…/pano-….jpg']` |
+| Bucket Storage | fichier présent, URL publique servie (octets identiques) |
+| Liste des rapports dans l'app | le rapport apparaît |
+| Suppression depuis l'interface (🗑️ → confirmation) | `is_deleted = true` en base |
+| Nettoyage (ligne + photo, avec le jeton du compte) | fait |
+
+### Portée exacte des deux défauts (aucun n'empêche l'usage)
+
+**1. `get_profile()` non corrigé** — ne se déclenche QUE sans session (`auth.uid()` NULL).
+Dans les deux apps, l'appel se fait juste après la connexion, dans un `try/catch` avec
+profil de repli : **aucun impact visible** pour l'utilisateur. Effet réel : des HTTP 400
+(`23502`) dans les journaux de l'API, par exemple quand un jeton expiré traîne.
+→ *Gêne cosmétique.*
+
+**2. Realtime muet** —
+* l'interrupteur d'accès **fonctionne quand même** : `startSurveyMonitor()` interroge la
+  base **toutes les 5 s** (`setInterval … readSurveyAccess`), au retour d'onglet et au
+  retour du réseau. Coupure appliquée en ≤ 5 s au lieu d'être instantanée ;
+* la liste des rapports ne se rafraîchit pas en direct : elle se recharge à l'ouverture de
+  l'app, à l'affichage de l'écran *Rapports* et via le bouton « ⟳ Actualiser ». Côté
+  admin, un rapport déposé par un collègue n'apparaît qu'après rechargement.
+* l'isolation RLS, elle, est appliquée côté serveur : **aucun effet**.
+
+### Conclusion — pas d'urgence
+
+Recoller `supabase-schema.sql` supprime le bruit `get_profile()` et rend le temps réel
+(confort). Il n'y a **aucun blocage fonctionnel**. Ordre recommandé :
+
+1. clé `service_role` → `tests/admin-flow.py` (réinit. admin, purge des comptes/photos de
+   test, puis parcours admin réel avec `hard_delete_rapport`) ;
+2. ensuite, tranquillement, coller le schéma corrigé dans le SQL Editor.
