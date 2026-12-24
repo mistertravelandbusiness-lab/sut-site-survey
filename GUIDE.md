@@ -41,14 +41,12 @@ Dans la page *Releases*, télécharger :
 > `SUTadmin2026!` n'est plus accepté et le compte `admin` existe bien (nom d'utilisateur
 > réservé). Réinitialisation par SQL Editor, si besoin :
 >
-> ```sql
-> create extension if not exists pgcrypto with schema extensions;
-> update auth.users
->    set encrypted_password = extensions.crypt('SUTadmin2026!', extensions.gen_salt('bf')),
->        updated_at = now()
->  where email = 'admin@sut-users.app';
-> update public.users set role = 'admin' where username = 'admin';
-> ```
+> Le plus simple : dans Supabase → **SQL Editor**, coller le fichier
+> **`supabase-admin-reset.sql`** (à la racine du dépôt) et cliquer sur *Run*.
+> Il remet le mot de passe à `SUTadmin2026!`, confirme l'e-mail, garantit
+> `role = 'admin'` et recrée le compte s'il a été supprimé. Le script est
+> idempotent (relançable) et son exécution est vérifiée par
+> `tests/admin-reset-dryrun.py` (PostgreSQL local, 12 contrôles).
 
 ### Collègues — APK *SUT Survey Rapports*
 Chaque collègue installe l'APK → **Créer mon compte** → choisit son nom d'utilisateur et son mot de passe.
@@ -202,6 +200,8 @@ dans `SIGNING.txt` sur la page de chaque release.
 | Tests UI | `node tests/ui-smoke.cjs` (jsdom) · `.github/workflows/ui-tests.yml` |
 | Test réel de bout en bout | `python3 tests/e2e-live.py` (`ADMIN_USER` / `ADMIN_PASS`) |
 | Schéma de la base | `supabase-schema.sql` (tables `users`, `rapports`, `sut_app_control`, RPC, RLS, bucket `rapports`) |
+| Réinitialiser le compte admin | `supabase-admin-reset.sql` (SQL Editor) |
+| Test de mise en page de l'export | `node tests/export-layout.cjs && python3 tests/export-layout-check.py` |
 
 La clé `anon` publique est dans `user-app/supabase-config.js` (normal : elle est protégée par les
 règles RLS). La clé `service_role` n'apparaît **jamais** dans le code du dépôt.

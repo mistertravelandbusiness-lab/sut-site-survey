@@ -26,3 +26,16 @@ jobs:
         run: |
           node tests/export-layout.cjs
           python3 tests/export-layout-check.py
+  schema:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Installer PostgreSQL local + pilote
+        run: pip install pgserver 'psycopg[binary]'
+      - name: Schéma complet (RLS, RPC, isolement)
+        run: python3 tests/schema-dryrun.py
+      - name: Réinitialisation du compte administrateur
+        run: python3 tests/admin-reset-dryrun.py

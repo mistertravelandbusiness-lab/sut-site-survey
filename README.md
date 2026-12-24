@@ -113,11 +113,26 @@ aucune permission de stockage n'est nécessaire.
   le classeur est construit avec le vrai `placeFittedImage()` de `user-app/js/export.js` et les photos d'exemple
   à la place des photos de l'utilisateur, puis relu indépendamment (XML du `.xlsx`) : 29 photos dans leurs zones,
   **aucune photo ne recouvre une cellule de texte**, champs et FACE PAGE correctement remplis. 23 contrôles.
+- `python3 tests/admin-reset-dryrun.py` — banc d'essai local de `supabase-admin-reset.sql`
+  (compte admin existant → mot de passe réinitialisé + e-mail confirmé + `role='admin'` ;
+  compte admin supprimé → recréé avec son identité e-mail ; idempotence). 12 contrôles.
 - `python3 tests/schema-dryrun.py` — banc d'essai du schéma sur un PostgreSQL **local**
   (`pip install pgserver psycopg[binary]`, aucun accès au projet requis) : exécute
   `supabase-schema.sql`, vérifie son idempotence, puis contrôle les RLS sur des cas réels
   (isolation entre deux utilisateurs, refus d'auto-promotion admin, `hard_delete_rapport`,
   `delete_user`, coupure d'accès, chemin des photos). 24 contrôles.
+
+## Compte administrateur
+
+Le compte `admin@sut-users.app` (nom d'utilisateur `admin`) est le seul compte autorisé
+dans l'APK *SUT-Survey-Admin*. Mot de passe perdu ou compte supprimé :
+
+1. Supabase Studio → **SQL Editor** → coller **`supabase-admin-reset.sql`** → *Run* ;
+2. se connecter dans l'APK Admin avec `admin` / `SUTadmin2026!`, puis changer le mot de passe.
+
+Le script est idempotent et validé localement par `tests/admin-reset-dryrun.py`.
+Pour remettre la base à niveau (realtime, `get_profile()`, `RESTRICTIVE`, `search_path`) :
+coller **`supabase-schema.sql`** dans le même éditeur.
 
 ## Signature
 
