@@ -22,3 +22,7 @@ jobs:
         run: NODE_PATH="$RUNNER_TEMP/sut-ui/node_modules" node tests/ui-smoke.cjs
       - name: Suppression définitive admin (photos du bucket vérifiées)
         run: NODE_PATH="$RUNNER_TEMP/sut-ui/node_modules" node tests/admin-delete-test.cjs
+      - name: Mise en page de l'export Excel (photos d'exemple, texte non recouvert)
+        run: |
+          node tests/export-layout.cjs
+          python3 tests/export-layout-check.py

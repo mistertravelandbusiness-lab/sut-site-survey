@@ -109,6 +109,10 @@ aucune permission de stockage n'est nécessaire.
 - `python3 tests/e2e-live.py` — test réel de bout en bout contre le projet Supabase
   (inscription → rapport + photo → base + Storage → export Excel → console admin).
   Variables : `ADMIN_USER` / `ADMIN_PASS` pour la partie admin.
+- `node tests/export-layout.cjs && python3 tests/export-layout-check.py` — banc d'essai de la **mise en page du rapport exporté** :
+  le classeur est construit avec le vrai `placeFittedImage()` de `user-app/js/export.js` et les photos d'exemple
+  à la place des photos de l'utilisateur, puis relu indépendamment (XML du `.xlsx`) : 29 photos dans leurs zones,
+  **aucune photo ne recouvre une cellule de texte**, champs et FACE PAGE correctement remplis. 23 contrôles.
 - `python3 tests/schema-dryrun.py` — banc d'essai du schéma sur un PostgreSQL **local**
   (`pip install pgserver psycopg[binary]`, aucun accès au projet requis) : exécute
   `supabase-schema.sql`, vérifie son idempotence, puis contrôle les RLS sur des cas réels
