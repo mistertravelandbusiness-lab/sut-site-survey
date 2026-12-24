@@ -106,6 +106,17 @@ aucune permission de stockage n'est nécessaire.
 
 - `node tests/ui-smoke.cjs` — test jsdom des deux apps (connexion, inscription, navigation,
   formulaire, photo, pause/réactivation de l'accès). Prérequis : `npm i jsdom@22`.
+- `python3 tests/live-admin-e2e.py` — parcours **en ligne**, clé anon seule : connexion admin,
+  inscription d'un utilisateur temporaire, rapport + photo, **soft delete utilisateur**
+  (le rapport reste, l'admin le voit, photo conservée), refus du hard delete à un non-admin,
+  **effaçage complet admin** (ligne supprimée + photo retirée du bucket, URL publique en 404),
+  puis `delete_user` du compte temporaire. 18 contrôles. Sort en erreur si le mot de passe
+  admin n'est pas réinitialisé ou si le schéma n'est pas à jour.
+- `NODE_PATH=… node tests/admin-apk-live.cjs` — charge le **code web réellement embarqué dans
+  l'APK Admin** (index.html, vendor/supabase.js, js/*.js) dans jsdom, contre le projet en ligne :
+  saisie `admin` / mot de passe dans l'écran de connexion, clic « Se connecter », vérifie la
+  session, `get_profile().role = admin`, les compteurs du tableau de bord lus en base, la liste
+  des comptes et l'écran « Mon mot de passe ».
 - `python3 tests/e2e-live.py` — test réel de bout en bout contre le projet Supabase
   (inscription → rapport + photo → base + Storage → export Excel → console admin).
   Variables : `ADMIN_USER` / `ADMIN_PASS` pour la partie admin.
