@@ -148,6 +148,7 @@ Installer `SUT-Survey-Admin-v1.0.apk` et se connecter avec le compte `admin`
 | Tous les rapports | tous les rapports de tous les collègues, consultation et export Excel |
 | Suppression définitive | efface un rapport de la base (**hard delete**) après confirmation |
 | Accès SUT Survey | **Désactiver** → les utilisateurs connectés sont déconnectés et ne voient plus que le logo ; **Activer** → l'accès revient |
+| Mon mot de passe | **🔑 Mon mot de passe** (tableau de bord) : saisir l'ancien puis le nouveau mot de passe pour le changer sans passer par Supabase. À faire dès la première connexion |
 
 L'export Excel de l'app admin passe par le sélecteur de documents Android : aucune permission de
 stockage n'est nécessaire.

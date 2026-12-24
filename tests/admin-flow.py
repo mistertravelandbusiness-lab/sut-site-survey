@@ -18,7 +18,7 @@ Tout passe par HTTPS avec la clé service_role — AUCUN SQL, AUCUN accès direc
        l'admin le supprime définitivement (hard_delete_rapport) → vérification
   6. supprime le compte temporaire créé pour 5.
 """
-import argparse, json, os, re, sys, time, urllib.error, urllib.request
+import argparse, base64, json, os, re, sys, time, urllib.error, urllib.request
 
 REF = os.environ.get("SUPABASE_REF", "cyvmkvhnympziikfiqca")
 API = f"https://{REF}.supabase.co"
@@ -70,6 +70,38 @@ def call(method, path, body=None, token=None, key=None, raw=None, ctype="applica
     return 0, str(last)
 
 
+def jwt_payload(key):
+    parts = key.split('.')
+    if len(parts) != 3:
+        return None
+    try:
+        p = parts[1] + '=' * (-len(parts[1]) % 4)
+        return json.loads(base64.urlsafe_b64decode(p))
+    except Exception:
+        return None
+
+
+def preflight_key():
+    """Refuse une clé qui n'est pas celle du projet actif, avec un message clair."""
+    payload = jwt_payload(SVC)
+    if payload is None:
+        if SVC.startswith('sb_secret_'):
+            return True                      # nouvelle génération de clés secrètes
+        print("SERVICE_KEY n'est ni un JWT (eyJ…eyJ…signature) ni une clé « sb_secret_… ».")
+        return False
+    if payload.get('role') != 'service_role':
+        print(f"SERVICE_KEY : rôle « {payload.get('role')} » au lieu de « service_role ».")
+        return False
+    ref = payload.get('ref')
+    if ref and ref != REF:
+        print(f"⚠ Clé du projet « {ref} », alors que le projet ACTIF est « {REF} ».")
+        print("  → Supabase Studio → projet « SUT Survey » (" + REF + ") → Project Settings →")
+        print("    API Keys → « service_role » (ou « Secret keys » → sb_secret_…).")
+        print("  → Cette clé-là est refusée par le projet actif (401 Invalid API key).")
+        return False
+    return True
+
+
 def main():
     global DRY
     ap = argparse.ArgumentParser()
@@ -80,6 +112,8 @@ def main():
 
     if not SVC:
         print("SERVICE_KEY manquante (export SERVICE_KEY=… ou --dry-run impossible)."); sys.exit(2)
+    if not preflight_key():
+        sys.exit(2)
     print(f"Projet : {REF}\nMode   : {'DRY-RUN (aucune écriture)' if DRY else 'RÉEL'}\n")
 
     # ---- 1. comptes ----------------------------------------------------------

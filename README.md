@@ -19,7 +19,7 @@ Application de rapports terrain (2 pages) — photos géolocalisées, export Exc
 | Page 1 | A · Identification du site — B · Coordonnées & contacts |
 | Page 2 | GPS auto — C · Terrain & environnement — D · Réseau — **34 emplacements photos** |
 | Export | Excel `.xlsx` nommé d'après le **Locality ID**, rempli dans le modèle client (`assets/report-template.xlsx`), photos intégrées dans les zones prévues |
-| Admin | tableau de bord, liste des comptes, suppression d'un utilisateur, tous les rapports, suppression **définitive** d'un rapport, suspension / rétablissement de l'accès à l'application |
+| Admin | tableau de bord, liste des comptes, suppression d'un utilisateur, tous les rapports, suppression **définitive** d'un rapport, suspension / rétablissement de l'accès à l'application, changement du mot de passe administrateur (« 🔑 Mon mot de passe ») |
 
 Les champs sont **vides** : les valeurs proposées dessous sont des **suggestions** (un clic pour remplir).
 

@@ -28,3 +28,6 @@ package.json
 # Python
 __pycache__/
 *.pyc
+
+# mémoire de session (hors dépôt)
+.arena/

@@ -346,6 +346,7 @@ function route(r){
     case 'sync':    app.innerHTML = viewSync(); break;
     case 'help':    app.innerHTML = viewHelp(); break;
     case 'admin':   app.innerHTML = viewAdmin(); loadAdmin(); break;
+    case 'account': app.innerHTML = viewAccount(); break;
     case 'all':     app.innerHTML = viewAll(); loadAll(); break;
     case 'report':
     case 'edit':
@@ -511,6 +512,7 @@ function viewAdminHome(){
     <div class="row" style="margin-top:14px;max-width:420px">
       <button onclick="route('admin')">🛡️ Utilisateurs</button>
       <button class="ghost" onclick="route('all')">🗂️ Tous les rapports</button>
+      <button class="ghost" onclick="route('account')">🔑 Mon mot de passe</button>
     </div>
   </div>
   <div id="surveyControl" class="card"><h2>Accès SUT Survey</h2><div class="loader"></div></div>
@@ -546,6 +548,58 @@ async function loadAdminHome(){
       </div>`;
   } catch (e){
     box.innerHTML = `<div class="card"><div class="banner bad">Erreur : ${esc(e.message)}</div></div>`;
+  }
+}
+
+/* ---------------- Vue : Mon compte (mot de passe administrateur) ---------------- */
+function viewAccount(){
+  const who = (ST.profile && ST.profile.username) || (ST.user && ST.user.email) || 'admin';
+  return `
+    <div class="sectitle">Mon compte</div>
+    <div class="card">
+      <h2>🔑 Changer le mot de passe</h2>
+      <p class="small">Compte : <b>${esc(who)}</b>. Le nouveau mot de passe sert à ouvrir l'application
+      SUT Admin. Il n'est jamais affiché ni transmis ailleurs.</p>
+      <label class="fl">Mot de passe actuel</label>
+      <input id="pwOld" type="password" autocomplete="current-password" placeholder="••••••••">
+      <label class="fl">Nouveau mot de passe</label>
+      <input id="pwNew" type="password" autocomplete="new-password" placeholder="6 caractères minimum">
+      <label class="fl">Confirmer le nouveau mot de passe</label>
+      <input id="pwNew2" type="password" autocomplete="new-password" placeholder="••••••••">
+      <div id="pwMsg" class="small"></div>
+      <div class="row" style="margin-top:12px">
+        <button id="btnPw" onclick="doChangePassword()">Enregistrer le nouveau mot de passe</button>
+        <button class="ghost" onclick="route('home')">Retour</button>
+      </div>
+    </div>`;
+}
+
+async function doChangePassword(){
+  const oldP = ($('#pwOld') || {}).value || '';
+  const newP = ($('#pwNew') || {}).value || '';
+  const newP2 = ($('#pwNew2') || {}).value || '';
+  const msg = $('#pwMsg');
+  const say = (t, bad) => { if (msg){ msg.textContent = t; msg.style.color = bad ? 'var(--err, #b3261e)' : 'var(--ok, #0f5c57)'; } };
+  if (!oldP) return say('Saisis ton mot de passe actuel', true);
+  if (newP.length < 6) return say('Nouveau mot de passe : 6 caractères minimum', true);
+  if (newP !== newP2) return say('Les deux mots de passe ne correspondent pas', true);
+  if (newP === oldP) return say("Le nouveau mot de passe est identique à l'ancien", true);
+  const email = (ST.user && ST.user.email) || userToEmail((ST.profile && ST.profile.username) || 'admin');
+  const btn = $('#btnPw');
+  if (btn){ btn.disabled = true; btn.textContent = 'Enregistrement…'; }
+  try {
+    // 1) l'ancien mot de passe doit être le bon (on rouvre une session avec)
+    const chk = await sb.auth.signInWithPassword({ email, password: oldP });
+    if (chk.error) throw new Error(tradAuthError(chk.error.message));
+    // 2) on le remplace par le nouveau
+    const { error } = await sb.auth.updateUser({ password: newP });
+    if (error) throw new Error(tradAuthError(error.message));
+    if (btn){ btn.disabled = false; btn.textContent = 'Enregistrer le nouveau mot de passe'; }
+    $('#pwOld').value = ''; $('#pwNew').value = ''; $('#pwNew2').value = '';
+    say('Mot de passe modifié ✓ Note-le maintenant : il ne pourra plus être affiché.', false);
+  } catch (e){
+    if (btn){ btn.disabled = false; btn.textContent = 'Enregistrer le nouveau mot de passe'; }
+    say(e.message || 'Modification impossible', true);
   }
 }
 
