@@ -24,3 +24,7 @@ supabase-config.env
 node_modules/
 package-lock.json
 package.json
+
+# Python
+__pycache__/
+*.pyc
