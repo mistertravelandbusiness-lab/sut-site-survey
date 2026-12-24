@@ -106,3 +106,29 @@ Trois défauts corrigés dans le fichier livré :
 - Le mot de passe documenté `SUTadmin2026!` est **refusé** (`invalid_credentials`) : il a été changé.
 - En attente : le mot de passe admin (ou sa réinitialisation) pour rejouer en ligne la
   connexion admin → *hard delete* d'un rapport. La logique a déjà été validée en local (point 6).
+
+## 9. Realtime : muet sur le projet en ligne (défaut confirmé)
+
+Test WebSocket réel (`wss://cyvmkvhnympziikfiqca.supabase.co/realtime/v1/websocket`, join
+`realtime:public:rapports` → `phx_reply ok`, puis insertion d'un rapport par son
+propriétaire) : **aucun événement `postgres_changes` reçu en 15 s** (le rapport a bien été
+inséré, HTTP 201, puis supprimé).
+
+Conclusion : `rapports` n'est pas dans la publication `supabase_realtime` (et
+`sut_app_control` probablement pas non plus). Conséquence côté application : la liste des
+rapports ne se rafraîchit pas en direct et **la coupure d'accès instantanée
+(`sut_set_access(false)`) ne se propage pas** — l'utilisateur ne serait bloqué qu'au
+prochain démarrage.
+
+L'exécution du `supabase-schema.sql` corrigé ajoute les deux tables à la publication
+(bloc `do $$ … end $$` idempotent) et règle donc ce point en même temps que le correctif
+`get_profile()`.
+
+## 10. Récapitulatif : ce que l'exécution du script corrigé répare sur le projet en ligne
+
+1. `get_profile()` sans session → renvoie `null` au lieu d'une erreur 23502/HTTP 400.
+2. `rapports` + `sut_app_control` ajoutés à `supabase_realtime` (temps réel rétabli).
+3. `search_path` épinglé sur les 8 fonctions `SECURITY DEFINER` (les 3 dernières manquaient).
+4. `revoke/grant` explicites sur les fonctions et l'interrupteur général.
+5. Portails RLS réécrits **en `RESTRICTIVE`** — c'est déjà leur état effectif en ligne
+   (isolation vérifiée), mais le script garantit qu'ils le restent.
